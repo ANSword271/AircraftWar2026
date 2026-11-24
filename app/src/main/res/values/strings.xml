@@ -1,6 +1,3 @@
 <resources>
     <string name="app_name">AircraftWar2026</string>
-    <string name="image_loading_title">图片资源加载</string>
-    <string name="image_loading_in_progress">正在加载图片资源…</string>
-    <string name="image_assets_loaded">加载完成：%1$d 张图片</string>
 </resources>

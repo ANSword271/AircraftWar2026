@@ -13,6 +13,7 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import edu.hitsz.application.ImageType;
 import edu.hitsz.application.ImageManager;
 
 /**
@@ -35,22 +36,22 @@ public class ExampleInstrumentedTest {
         ImageManager imageManager = ImageManager.getInstance();
 
         assertEquals(16, imageManager.getLoadedImageCount());
-        assertBitmap(imageManager.getEasyBackgroundImage(), 512, 768);
-        assertBitmap(imageManager.getNormalBackgroundImage(), 512, 768);
-        assertBitmap(imageManager.getHardBackgroundImage(), 512, 768);
-        assertBitmap(imageManager.getHeroImage(), 100, 83);
-        assertBitmap(imageManager.getMobEnemyImage(), 75, 50);
-        assertBitmap(imageManager.getEliteEnemyImage(), 105, 68);
-        assertBitmap(imageManager.getElitePlusEnemyImage(), 105, 68);
-        assertBitmap(imageManager.getEliteProEnemyImage(), 100, 83);
-        assertBitmap(imageManager.getBossEnemyImage(), 300, 200);
-        assertBitmap(imageManager.getHeroBulletImage(), 10, 25);
-        assertBitmap(imageManager.getEnemyBulletImage(), 10, 18);
-        assertBitmap(imageManager.getPropBloodImage(), 33, 30);
-        assertBitmap(imageManager.getPropBulletImage(), 35, 33);
-        assertBitmap(imageManager.getPropBulletPlusImage(), 34, 34);
-        assertBitmap(imageManager.getPropBombImage(), 34, 34);
-        assertBitmap(imageManager.getPropFreezeImage(), 35, 35);
+        assertBitmap(imageManager.get(ImageType.EASY_BACKGROUND), 512, 768);
+        assertBitmap(imageManager.get(ImageType.NORMAL_BACKGROUND), 512, 768);
+        assertBitmap(imageManager.get(ImageType.HARD_BACKGROUND), 512, 768);
+        assertBitmap(imageManager.get(ImageType.HERO), 100, 83);
+        assertBitmap(imageManager.get(ImageType.MOB_ENEMY), 75, 50);
+        assertBitmap(imageManager.get(ImageType.ELITE_ENEMY), 105, 68);
+        assertBitmap(imageManager.get(ImageType.ELITE_PLUS_ENEMY), 105, 68);
+        assertBitmap(imageManager.get(ImageType.ELITE_PRO_ENEMY), 100, 83);
+        assertBitmap(imageManager.get(ImageType.BOSS_ENEMY), 300, 200);
+        assertBitmap(imageManager.get(ImageType.HERO_BULLET), 10, 25);
+        assertBitmap(imageManager.get(ImageType.ENEMY_BULLET), 10, 18);
+        assertBitmap(imageManager.get(ImageType.PROP_BLOOD), 33, 30);
+        assertBitmap(imageManager.get(ImageType.PROP_BULLET), 35, 33);
+        assertBitmap(imageManager.get(ImageType.PROP_BULLET_PLUS), 34, 34);
+        assertBitmap(imageManager.get(ImageType.PROP_BOMB), 34, 34);
+        assertBitmap(imageManager.get(ImageType.PROP_FREEZE), 35, 35);
     }
 
     private void assertBitmap(Bitmap bitmap, int expectedWidth, int expectedHeight) {

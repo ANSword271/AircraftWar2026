@@ -7,4 +7,12 @@
     <issue id="IconLocation">
         <ignore path="src/main/res/drawable" />
     </issue>
+
+    <!-- 飞机大战采用固定竖屏 512×768 虚拟画布，横竖屏切换会重置本局游戏。 -->
+    <issue id="LockedOrientationActivity">
+        <ignore path="src/main/AndroidManifest.xml" />
+    </issue>
+    <issue id="DiscouragedApi">
+        <ignore path="src/main/AndroidManifest.xml" />
+    </issue>
 </lint>

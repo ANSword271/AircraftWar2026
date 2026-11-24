@@ -2,28 +2,46 @@ package edu.hitsz;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.widget.TextView;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
 
 import edu.hitsz.application.ImageManager;
+import edu.hitsz.application.game.BaseGame;
 
 /**
- * 应用入口页面。
- *
- * 当前用于验证 Android 图片资源能够通过 BitmapFactory 正常加载。
+ * 飞机大战入口页面。
  */
 public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        getWindow().setDecorFitsSystemWindows(false);
 
         ImageManager.initialize(this);
-        ImageManager imageManager = ImageManager.getInstance();
+        setContentView(new BaseGame(this));
 
-        TextView imageStatusText = findViewById(R.id.imageStatusText);
-        imageStatusText.setText(
-                getString(R.string.image_assets_loaded, imageManager.getLoadedImageCount())
+        hideSystemBars();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            hideSystemBars();
+        }
+    }
+
+    private void hideSystemBars() {
+        WindowInsetsController controller = getWindow().getInsetsController();
+        if (controller == null) {
+            return;
+        }
+        controller.hide(WindowInsets.Type.systemBars());
+        controller.setSystemBarsBehavior(
+                WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         );
     }
 }

@@ -1,0 +1,88 @@
+package edu.hitsz;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+
+import android.content.Context;
+
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+import edu.hitsz.aircraft.HeroAircraft;
+import edu.hitsz.aircraft.enemy.MobEnemy;
+import edu.hitsz.application.GameConfig;
+import edu.hitsz.application.ImageManager;
+import edu.hitsz.application.ImageType;
+import edu.hitsz.application.game.NormalGame;
+import edu.hitsz.bullet.HeroBullet;
+
+/**
+ * 第四步游戏逻辑测试。
+ */
+@RunWith(AndroidJUnit4.class)
+public class GameLogicInstrumentedTest {
+
+    @Before
+    public void setUp() {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        ImageManager.initialize(context);
+    }
+
+    @Test
+    public void gameLoopSpawnsEnemiesAndShoots() {
+        NormalGame game = new NormalGame();
+        game.start();
+
+        for (int i = 0; i < 15; i++) {
+            game.update();
+        }
+
+        assertEquals(15, game.getElapsedFrames());
+        assertFalse(game.getEnemyAircrafts().isEmpty());
+        assertFalse(game.getHeroBullets().isEmpty());
+        assertEquals(15, game.getBackgroundTop());
+        assertSame(
+                ImageManager.getInstance().get(ImageType.HERO),
+                ImageManager.getInstance().get(game.getHeroAircraft())
+        );
+    }
+
+    @Test
+    public void heroMovementIsClampedToWorldBounds() {
+        HeroAircraft hero = HeroAircraft.getSingleton();
+        assertSame(hero, HeroAircraft.getSingleton());
+
+        hero.moveTo(-100, -100);
+        assertEquals(hero.getWidth() / 2, hero.getLocationX());
+        assertEquals(hero.getHeight() / 2, hero.getLocationY());
+
+        hero.moveTo(10000, 10000);
+        assertEquals(GameConfig.WORLD_WIDTH - hero.getWidth() / 2, hero.getLocationX());
+        assertEquals(GameConfig.WORLD_HEIGHT - hero.getHeight() / 2, hero.getLocationY());
+    }
+
+    @Test
+    public void bulletHitEnemyIncreasesScore() {
+        NormalGame game = new NormalGame();
+        game.start();
+
+        game.getEnemyAircrafts().clear();
+        game.getHeroBullets().clear();
+        game.getEnemyBullets().clear();
+        game.getEnemyAircrafts().add(new MobEnemy(200, 200, 0, 0, 10));
+        game.getHeroBullets().add(new HeroBullet(200, 200, 0, 0, 10));
+
+        game.update();
+
+        assertTrue(game.getScoreValue() >= 10);
+        assertTrue(game.getEnemyAircrafts().isEmpty());
+    }
+}
+
+

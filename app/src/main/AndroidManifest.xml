@@ -14,7 +14,6 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:label="@string/app_name"
             android:theme="@style/Theme.AircraftWar2026"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -26,3 +25,5 @@
     </application>
 
 </manifest>
+
+

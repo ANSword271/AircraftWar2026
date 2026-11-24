@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!--
+        游戏图片按指导书统一放在 res/drawable，并在 BitmapFactory 中设置 inScaled=false，
+        因此不适用 Android 默认的密度相关图标检查。
+    -->
+    <issue id="IconLocation">
+        <ignore path="src/main/res/drawable" />
+    </issue>
+</lint>

@@ -1,15 +1,38 @@
+# Gradle 构建产物
+.gradle/
+**/build/
+.kotlin/
+.cxx/
+.externalNativeBuild/
+
+# Android Studio / IntelliJ IDEA 本地配置
+.idea/
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+captures/
+
+# 本地 SDK 与机器相关配置
 local.properties
+
+# APK、AAB 及其他构建输出
+*.apk
+*.aab
+*.ap_
+*.dex
+*.hprof
+output-metadata.json
+
+# 签名文件与私有配置
+*.jks
+*.keystore
+keystore.properties
+
+# 日志与崩溃文件
+*.log
+hs_err_pid*
+replay_pid*
+
+# 操作系统与编辑器临时文件
+.DS_Store
+Thumbs.db
+*.swp
+*~

@@ -7,10 +7,18 @@
     android:padding="24dp">
 
     <TextView
-        android:id="@+id/helloText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/hello_android"
-        android:textSize="24sp" />
+        android:text="@string/image_loading_title"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/imageStatusText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/image_loading_in_progress"
+        android:textSize="16sp" />
 
 </LinearLayout>

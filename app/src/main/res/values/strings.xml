@@ -40,4 +40,6 @@
 
     <string name="battle_tip_title">作战提示</string>
     <string name="battle_tip_content">拖动战机躲避弹幕，持续击落敌机可获得更高分数</string>
+    <string name="difficulty_invalid">无法识别所选难度</string>
+    <string name="online_lobby_placeholder">联网大厅将在后续接入</string>
 </resources>

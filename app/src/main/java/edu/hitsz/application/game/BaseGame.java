@@ -24,6 +24,13 @@ import edu.hitsz.basic.AbstractFlyingObject;
  * 子线程负责游戏更新与 Canvas 绘制，不直接操作 Activity 控件。
  */
 public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runnable {
+    /**
+     * 游戏结束通知回调，保证只触发一次。
+     */
+    public interface OnGameOverListener {
+        void onGameOver(int score);
+    }
+
 
     private static final String TAG = "AircraftWarGame"; // 日志标记
 
@@ -42,6 +49,9 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
     private volatile boolean touchPending;
     private volatile int touchTargetX;
     private volatile int touchTargetY;
+    private OnGameOverListener onGameOverListener;
+    private boolean gameOverNotified;
+
 
     // 默认启动正常难度对局
     public BaseGame(Context context) {
@@ -124,6 +134,7 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
                 applyPendingTouch();
                 game.update();
                 drawFrame();
+                notifyGameOverIfNeeded();
                 frameCount++;
                 if (frameCount == 1) {
                     Log.d(TAG, "首帧绘制完成, surface=" + getWidth() + "x" + getHeight());
@@ -159,6 +170,7 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
         touchPending = false;
     }
 
+    /* 页面绘制逻辑 */
     private void drawFrame() {
         SurfaceHolder holder = getHolder();
         Canvas canvas = null;
@@ -269,6 +281,24 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
         );
         textPaint.setTextAlign(Paint.Align.LEFT);
         textPaint.setTextSize(22);
+    }
+
+    /* 游戏结束逻辑 */
+    public void setOnGameOverListener(OnGameOverListener listener) {
+        this.onGameOverListener = listener;
+    }
+
+    private void notifyGameOverIfNeeded() {
+        if (gameOverNotified || !game.isGameOver()) {
+            return;
+        }
+        gameOverNotified = true;
+        OnGameOverListener listener = onGameOverListener;
+        if (listener == null) {
+            return;
+        }
+        int score = game.getScoreValue();
+        post(() -> listener.onGameOver(score));
     }
     // endregion
 

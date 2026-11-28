@@ -17,6 +17,7 @@ public class HeroAircraft extends AbstractAircraft {
     private static final int DEFAULT_SHOOT_NUM = 1;
     private static final int DEFAULT_BULLET_POWER = 10;
     private static final int POWER_UP_DURATION_FRAMES = 75;
+    private static final int DEFAULT_HP = 100;
 
     private static volatile HeroAircraft singleton;
 
@@ -40,11 +41,28 @@ public class HeroAircraft extends AbstractAircraft {
                     int heroX = GameConfig.WORLD_WIDTH / 2;
                     int heroY = GameConfig.WORLD_HEIGHT
                             - ImageManager.getInstance().get(ImageType.HERO).getHeight();
-                    singleton = new HeroAircraft(heroX, heroY, 0, 0, 100);
+                    singleton = new HeroAircraft(heroX, heroY, 0, 0, DEFAULT_HP);
                 }
             }
         }
         return singleton;
+    }
+
+    /**
+     * 重置英雄机状态，用于开始新一轮游戏。
+     */
+    public void resetForNewGame() {
+        setHp(getMaxHp());
+        isValid = true;
+        freezeFrames = 0;
+        powerUpFramesRemaining = 0;
+        setShootNum(DEFAULT_SHOOT_NUM);
+        setBulletPower(DEFAULT_BULLET_POWER);
+        setBulletDirection(-1);
+        setFireMode(new DirectFire());
+        int heroX = GameConfig.WORLD_WIDTH / 2;
+        int heroY = GameConfig.WORLD_HEIGHT - getHeight();
+        setLocation(heroX, heroY);
     }
 
     @Override

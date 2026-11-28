@@ -22,6 +22,8 @@ import edu.hitsz.application.game.GameFactory;
 public class
 GameActivity extends ComponentActivity {
 
+    private GameDifficulty difficulty;
+
     // Intent 难度参数键名
     public static final String EXTRA_DIFFICULTY = "edu.hitsz.extra.GAME_DIFFICULTY";
 
@@ -41,7 +43,7 @@ GameActivity extends ComponentActivity {
         getWindow().setDecorFitsSystemWindows(false);
 
         // 通过 getStringExtra 获取难度参数
-        GameDifficulty difficulty = GameDifficulty.fromName(
+        difficulty = GameDifficulty.fromName(
                 getIntent().getStringExtra(EXTRA_DIFFICULTY)
         );
         if (difficulty == null) {
@@ -52,8 +54,18 @@ GameActivity extends ComponentActivity {
 
         ImageManager.initialize(this);
         Game game = GameFactory.create(difficulty);
-        setContentView(new BaseGame(this, game));
+        BaseGame baseGame = new BaseGame(this, game);
+        baseGame.setOnGameOverListener(this::openGameOver);
+        setContentView(baseGame);
         hideSystemBars();
+    }
+
+    /**
+     * 启动游戏结束页面
+     */
+    private void openGameOver(int score) {
+        startActivity(GameOverActivity.createIntent(this, difficulty, score));
+        finish();
     }
 
     @Override

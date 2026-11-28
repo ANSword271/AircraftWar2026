@@ -29,6 +29,13 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.AircraftWar2026"
             android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".GameOverActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.AircraftWar2026"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

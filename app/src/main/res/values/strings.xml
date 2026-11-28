@@ -42,4 +42,14 @@
     <string name="battle_tip_content">拖动战机躲避弹幕，持续击落敌机可获得更高分数</string>
     <string name="difficulty_invalid">无法识别所选难度</string>
     <string name="online_lobby_placeholder">联网大厅将在后续接入</string>
+    <!-- 游戏结束页 -->
+    <string name="game_over_title">GAME OVER</string>
+    <string name="game_over_subtitle">本局作战结束</string>
+    <string name="game_over_score_label">本局得分</string>
+    <string name="game_over_difficulty_format">难度：%1$s</string>
+    <string name="game_over_play_again">再来一局</string>
+    <string name="game_over_leaderboard">排行榜</string>
+    <string name="game_over_back_to_menu">返回菜单</string>
+    <string name="game_over_invalid">游戏结算数据无效</string>
+    <string name="leaderboard_placeholder">排行榜功能将在后续接入</string>
 </resources>

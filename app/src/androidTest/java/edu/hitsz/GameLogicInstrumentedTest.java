@@ -68,6 +68,21 @@ public class GameLogicInstrumentedTest {
     }
 
     @Test
+    public void newGameRestoresHeroStateAfterGameOver() {
+        NormalGame firstGame = new NormalGame();
+        firstGame.start();
+        HeroAircraft hero = firstGame.getHeroAircraft();
+        hero.decreaseHp(Integer.MAX_VALUE);
+        firstGame.update();
+        assertTrue(firstGame.isGameOver());
+
+        NormalGame nextGame = new NormalGame();
+        nextGame.start();
+        assertEquals(hero.getMaxHp(), hero.getHp());
+        assertFalse(hero.notValid());
+    }
+
+    @Test
     public void bulletHitEnemyIncreasesScore() {
         NormalGame game = new NormalGame();
         game.start();

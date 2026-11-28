@@ -71,6 +71,7 @@ public abstract class Game {
             return;
         }
         started = true;
+        heroAircraft.resetForNewGame();
         BaseProp.clearObservers();
         initConfig();
     }

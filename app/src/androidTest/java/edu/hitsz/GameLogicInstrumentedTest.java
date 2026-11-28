@@ -20,6 +20,9 @@ import edu.hitsz.application.GameConfig;
 import edu.hitsz.application.ImageManager;
 import edu.hitsz.application.ImageType;
 import edu.hitsz.application.game.NormalGame;
+import edu.hitsz.prop.PropBomb;
+import edu.hitsz.prop.PropBlood;
+import edu.hitsz.application.game.GameEventListener;
 import edu.hitsz.bullet.HeroBullet;
 
 /**
@@ -67,6 +70,84 @@ public class GameLogicInstrumentedTest {
         assertEquals(GameConfig.WORLD_HEIGHT - hero.getHeight() / 2, hero.getLocationY());
     }
 
+    @Test
+    public void gameEventsReportBulletHitAndSupplyPickup() {
+        NormalGame game = new NormalGame();
+        game.start();
+        int[] bulletHits = {0};
+        int[] supplies = {0};
+        game.setEventListener(new GameEventListener() {
+            @Override
+            public void onBulletHit() {
+                bulletHits[0]++;
+            }
+
+            @Override
+            public void onPropCollected(boolean bomb) {
+                if (!bomb) {
+                    supplies[0]++;
+                }
+            }
+
+            @Override
+            public void onBossStateChanged(boolean active) {
+                // 本用例不验证 Boss 音乐切换
+            }
+        });
+
+        game.getEnemyAircrafts().clear();
+        game.getHeroBullets().clear();
+        game.getEnemyBullets().clear();
+        game.getEnemyAircrafts().add(new MobEnemy(200, 200, 0, 0, 10));
+        game.getHeroBullets().add(new HeroBullet(200, 200, 0, 0, 10));
+        game.update();
+        assertTrue(bulletHits[0] > 0);
+
+        game.getProps().clear();
+        HeroAircraft hero = game.getHeroAircraft();
+        game.getProps().add(new PropBlood(
+                hero.getLocationX(),
+                hero.getLocationY(),
+                0,
+                0
+        ));
+        game.update();
+        assertEquals(1, supplies[0]);
+    }
+
+    @Test
+    public void gameEventsReportBombExplosion() {
+        NormalGame game = new NormalGame();
+        game.start();
+        int[] bombs = {0};
+        game.setEventListener(new GameEventListener() {
+            @Override
+            public void onBulletHit() {
+            }
+
+            @Override
+            public void onPropCollected(boolean bomb) {
+                if (bomb) {
+                    bombs[0]++;
+                }
+            }
+
+            @Override
+            public void onBossStateChanged(boolean active) {
+            }
+        });
+
+        HeroAircraft hero = game.getHeroAircraft();
+        game.getProps().clear();
+        game.getProps().add(new PropBomb(
+                hero.getLocationX(),
+                hero.getLocationY(),
+                0,
+                0
+        ));
+        game.update();
+        assertEquals(1, bombs[0]);
+    }
     @Test
     public void newGameRestoresHeroStateAfterGameOver() {
         NormalGame firstGame = new NormalGame();

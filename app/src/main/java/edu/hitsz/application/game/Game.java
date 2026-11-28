@@ -20,6 +20,7 @@ import edu.hitsz.application.GameConfig;
 import edu.hitsz.basic.AbstractFlyingObject;
 import edu.hitsz.bullet.BaseBullet;
 import edu.hitsz.prop.BaseProp;
+import edu.hitsz.prop.PropBomb;
 
 /**
  * 与平台无关的游戏规则实现。
@@ -53,16 +54,18 @@ public abstract class Game {
     private int shootCounter;
     private Map<String, Double> enemyProbMap = new HashMap<>();
 
-    private boolean bossFlag;
-    private int bossThreshold;
+    private boolean bossFlag;   // 当前游戏是否存在 Boss
+    private int bossThreshold;  // 当前游戏设置是否允许 Boss 出现
     private int score;
     private boolean gameOver;
     private boolean started;
+    private GameEventListener eventListener;
 
     protected Game() {
         heroAircraft = HeroAircraft.getSingleton();
     }
 
+    // region 游戏启动函数以及各难度子类可修改的函数
     /**
      * 初始化本局参数。必须在对象构造完成后调用，避免父类构造期间执行子类逻辑。
      */
@@ -82,6 +85,45 @@ public abstract class Game {
 
     protected abstract void spawnEnemy();
 
+    /**
+     * 该游戏是否可能出现Boss，各难度的Game子类可修改设置
+     */
+    protected boolean hasBoss() {
+        return true;
+    }
+
+    protected abstract void nextBossControl();
+    // endregion
+
+    // region 音乐音效相关 EventListener 注册及触发
+    public void setEventListener(GameEventListener eventListener) {
+        this.eventListener = eventListener;
+    }
+
+    private void notifyBulletHit() {
+        if (eventListener != null) {
+            eventListener.onBulletHit();
+        }
+    }
+
+    private void notifyPropCollected(BaseProp prop) {
+        if (eventListener != null) {
+            eventListener.onPropCollected(prop instanceof PropBomb);
+        }
+    }
+
+    protected void setBossFlag(boolean bossFlag) {
+        if (this.bossFlag == bossFlag) {
+            return;
+        }
+        this.bossFlag = bossFlag;
+        if (eventListener != null) {
+            eventListener.onBossStateChanged(bossFlag);
+        }
+    }
+    // endregion
+
+    // region 游戏逻辑推进
     /**
      * 推进一帧游戏逻辑。
      */
@@ -159,6 +201,7 @@ public abstract class Game {
             if (!bullet.notValid() && heroAircraft.crash(bullet)) {
                 heroAircraft.decreaseHp(bullet.getPower());
                 bullet.vanish();
+                notifyBulletHit();
             }
         }
 
@@ -176,13 +219,14 @@ public abstract class Game {
 
                 enemyAircraft.decreaseHp(bullet.getPower());
                 bullet.vanish();
+                notifyBulletHit();
                 if (enemyAircraft.notValid()) {
                     score += enemyAircraft.getScore();
                     if (!enemyAircraft.getIsBombed()) {
                         props.addAll(enemyAircraft.dropProps());
                     }
                     if (hasBoss() && enemyAircraft instanceof BossEnemy) {
-                        bossFlag = false;
+                        setBossFlag(false);
                         nextBossControl();
                     }
                 }
@@ -200,6 +244,7 @@ public abstract class Game {
             if (!prop.notValid() && heroAircraft.crash(prop)) {
                 prop.activate();
                 prop.vanish();
+                notifyPropCollected(prop);
             }
         }
     }
@@ -210,16 +255,9 @@ public abstract class Game {
         enemyAircrafts.removeIf(AbstractFlyingObject::notValid);
         props.removeIf(AbstractFlyingObject::notValid);
     }
+    // endregion
 
-    /**
-     * 该游戏是否可能出现Boss，各难度的Game子类可修改设置
-     */
-    protected boolean hasBoss() {
-        return true;
-    }
-
-    protected abstract void nextBossControl();
-
+    // region setter & getter
     protected void setBackground(Bitmap background) {
         this.background = background;
     }
@@ -246,10 +284,6 @@ public abstract class Game {
 
     protected void addBossThreshold(int increase) {
         bossThreshold += increase;
-    }
-
-    protected void setBossFlag(boolean bossFlag) {
-        this.bossFlag = bossFlag;
     }
 
     protected void addEnemyAircraft(EnemyAircraft enemyAircraft) {
@@ -320,9 +354,14 @@ public abstract class Game {
         return elapsedFrames;
     }
 
+    public boolean isBossActive() {
+        return bossFlag;
+    }
+
     public boolean isGameOver() {
         return gameOver;
     }
+    // endregion
 }
 
 

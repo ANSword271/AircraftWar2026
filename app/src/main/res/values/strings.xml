@@ -52,4 +52,6 @@
     <string name="game_over_back_to_menu">返回菜单</string>
     <string name="game_over_invalid">游戏结算数据无效</string>
     <string name="leaderboard_placeholder">排行榜功能将在后续接入</string>
+    <string name="audio_toggle_title">音频设置</string>
+    <string name="audio_toggle_description">背景音乐与游戏音效</string>
 </resources>

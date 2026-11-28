@@ -4,11 +4,13 @@ import android.os.Bundle;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.widget.Switch;
 import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
+import edu.hitsz.music.GameAudioManager;
 import edu.hitsz.application.game.GameDifficulty;
 import edu.hitsz.presentation.DifficultyAction;
 import edu.hitsz.presentation.DifficultyViewModel;
@@ -20,6 +22,7 @@ import edu.hitsz.presentation.DifficultyViewModel;
 public class MainActivity extends ComponentActivity {
 
     private DifficultyViewModel viewModel;
+    private GameAudioManager audioManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,12 +32,22 @@ public class MainActivity extends ComponentActivity {
         // 允许内容扩展到系统栏区域
         getWindow().setDecorFitsSystemWindows(false);
         setContentView(R.layout.activity_difficulty);
+        audioManager = GameAudioManager.acquire(this);
+        bindAudioSwitch();
 
         // 通过 ViewModelProvider 获取 DifficultyViewModel 对象，避免旋转屏幕时 ViewModel 状态被销毁
         viewModel = new ViewModelProvider(this).get(DifficultyViewModel.class);
         bindActions();
         observeNavigation();
         hideSystemBars();
+    }
+
+    private void bindAudioSwitch() {
+        Switch audioSwitch = findViewById(R.id.switch_audio_enabled);
+        audioSwitch.setChecked(audioManager.isAudioEnabled());
+        audioSwitch.setOnCheckedChangeListener(
+                (button, checked) -> audioManager.setAudioEnabled(checked)
+        );
     }
 
     private void bindActions() {
@@ -82,6 +95,15 @@ public class MainActivity extends ComponentActivity {
         if (hasFocus) {
             hideSystemBars();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (audioManager != null) {
+            audioManager.release();
+            audioManager = null;
+        }
+        super.onDestroy();
     }
 
     /**

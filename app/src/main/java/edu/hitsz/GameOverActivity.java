@@ -13,6 +13,7 @@ import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import edu.hitsz.application.game.GameDifficulty;
+import edu.hitsz.music.GameAudioManager;
 import edu.hitsz.presentation.GameOverAction;
 import edu.hitsz.presentation.GameOverViewModel;
 
@@ -26,6 +27,7 @@ public class GameOverActivity extends ComponentActivity {
 
     private GameDifficulty difficulty;
     private GameOverViewModel viewModel;
+    private GameAudioManager audioManager;
 
     public static Intent createIntent(Context context, GameDifficulty difficulty, int score) {
         if (difficulty == null) {
@@ -55,6 +57,7 @@ public class GameOverActivity extends ComponentActivity {
             return;
         }
 
+        audioManager = GameAudioManager.acquire(this);
         setContentView(R.layout.activity_game_over);
         renderResult(score);
         viewModel = new ViewModelProvider(this).get(GameOverViewModel.class);
@@ -135,6 +138,15 @@ public class GameOverActivity extends ComponentActivity {
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         startActivity(intent);
         finish();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (audioManager != null) {
+            audioManager.release();
+            audioManager = null;
+        }
+        super.onDestroy();
     }
 
     @Override

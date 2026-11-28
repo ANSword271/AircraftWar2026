@@ -17,6 +17,7 @@ import android.view.SurfaceView;
 import java.util.List;
 
 import edu.hitsz.application.GameConfig;
+import edu.hitsz.music.GameAudioManager;
 import edu.hitsz.basic.AbstractFlyingObject;
 
 /**
@@ -49,8 +50,11 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
     private volatile boolean touchPending;
     private volatile int touchTargetX;
     private volatile int touchTargetY;
+    private final GameAudioManager audioManager;
     private OnGameOverListener onGameOverListener;
     private boolean gameOverNotified;
+    private boolean musicStarted;
+    private volatile boolean audioReleased;
 
 
     // 默认启动正常难度对局
@@ -60,7 +64,9 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
 
     public BaseGame(Context context, Game game) {
         super(context);
+        audioManager = GameAudioManager.acquire(context);
         this.game = game;
+        installGameEventListener();
         this.game.start();
 
         getHolder().addCallback(this);
@@ -79,10 +85,49 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
         overlayPaint.setColor(Color.argb(170, 0, 0, 0));
     }
 
+    private void installGameEventListener() {
+        game.setEventListener(new GameEventListener() {
+            @Override
+            public void onBulletHit() {
+                audioManager.playBulletHit();
+            }
+
+            @Override
+            public void onPropCollected(boolean bomb) {
+                if (bomb) {
+                    audioManager.playBombExplosion();
+                } else {
+                    audioManager.playGetSupply();
+                }
+            }
+
+            @Override
+            public void onBossStateChanged(boolean active) {
+                post(() -> {
+                    if (audioReleased) {
+                        return;
+                    }
+                    if (active) {
+                        audioManager.startBossMusic();
+                    } else {
+                        audioManager.startNormalMusic();
+                    }
+                });
+            }
+        });
+    }
+
     // region: SurfaceView回调函数
     @Override
     public void surfaceCreated(SurfaceHolder holder) {
         Log.d(TAG, "surface创建");
+        boolean restart = !musicStarted;
+        musicStarted = true;
+        if (game.isBossActive()) {
+            audioManager.startBossMusic(restart);
+        } else {
+            audioManager.startNormalMusic(restart);
+        }
         startRenderThread();
     }
 
@@ -94,7 +139,19 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
     @Override
     public void surfaceDestroyed(SurfaceHolder holder) {
         Log.d(TAG, "surface销毁");
+        audioManager.pauseGameMusic();
         stopRenderThread();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        stopRenderThread();
+        audioManager.stopGameMusic();
+        if (!audioReleased) {
+            audioReleased = true;
+            audioManager.release();
+        }
+        super.onDetachedFromWindow();
     }
 
     @SuppressLint("ThreadConstraint")
@@ -298,7 +355,10 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
             return;
         }
         int score = game.getScoreValue();
-        post(() -> listener.onGameOver(score));
+        post(() -> {
+            audioManager.playGameOver();
+            listener.onGameOver(score);
+        });
     }
     // endregion
 
@@ -334,12 +394,6 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
     public boolean performClick() {
         super.performClick();
         return true;
-    }
-
-    @Override
-    protected void onDetachedFromWindow() {
-        stopRenderThread();
-        super.onDetachedFromWindow();
     }
     // endregion
 }

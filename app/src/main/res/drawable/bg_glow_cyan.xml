@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 右上角淡青色光晕，增加深空层次 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <gradient
+        android:centerX="0.5"
+        android:centerY="0.5"
+        android:endColor="@color/transparent"
+        android:gradientRadius="120dp"
+        android:startColor="#2A49E7FF"
+        android:type="radial" />
+</shape>

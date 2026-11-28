@@ -1,3 +1,43 @@
 <resources>
     <string name="app_name">AircraftWar2026</string>
+
+    <string name="mode_index_single">01</string>
+    <string name="mode_index_multi">02</string>
+    <string name="difficulty_level_easy">I</string>
+    <string name="difficulty_level_normal">II</string>
+    <string name="difficulty_level_hard">III</string>
+    <string name="tip_icon_text">i</string>
+
+    <!-- 难度选择页 -->
+    <string name="mode_eyebrow">AIRCRAFT WAR  /  MISSION SELECT</string>
+    <string name="mode_title">选择作战模式</string>
+    <string name="mode_subtitle">选择你的战场，立即起飞</string>
+
+    <string name="single_mode_title">单人模式</string>
+    <string name="single_mode_english">SOLO CAMPAIGN</string>
+    <string name="single_mode_badge">3 LEVELS</string>
+    <string name="single_mode_description">逐级突破敌阵，挑战更高击坠记录</string>
+
+    <string name="difficulty_easy">简单</string>
+    <string name="difficulty_easy_english">EASY</string>
+    <string name="difficulty_easy_hint">轻松上手</string>
+    <string name="difficulty_easy_a11y">选择单人简单难度</string>
+    <string name="difficulty_normal">正常</string>
+    <string name="difficulty_normal_english">NORMAL</string>
+    <string name="difficulty_normal_hint">标准战场</string>
+    <string name="difficulty_normal_a11y">选择单人正常难度</string>
+    <string name="difficulty_hard">困难</string>
+    <string name="difficulty_hard_english">HARD</string>
+    <string name="difficulty_hard_hint">极限挑战</string>
+    <string name="difficulty_hard_a11y">选择单人困难难度</string>
+
+    <string name="two_player_title">双人对战</string>
+    <string name="two_player_english">ONLINE VERSUS</string>
+    <string name="two_player_badge">2 PLAYERS</string>
+    <string name="two_player_description">联网匹配，与好友实时PK</string>
+    <string name="two_player_enter">进入联网对战  →</string>
+    <string name="two_player_a11y">进入联网双人对战模式</string>
+
+    <string name="battle_tip_title">作战提示</string>
+    <string name="battle_tip_content">拖动战机躲避弹幕，持续击落敌机可获得更高分数</string>
 </resources>

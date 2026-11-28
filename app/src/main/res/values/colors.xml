@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 颜色资源按后续界面需要再添加。 -->
+    <!-- 深空背景与蒙层 -->
+    <color name="space_navy">#050914</color>
+    <color name="overlay_top">#D9050915</color>
+    <color name="overlay_middle">#70050B18</color>
+    <color name="overlay_bottom">#F5050812</color>
+
+    <!-- 文字层级 -->
+    <color name="text_primary">#F5FAFF</color>
+    <color name="text_secondary">#B3C3D9</color>
+    <color name="text_muted">#7186A3</color>
+
+    <!-- 强调色 -->
+    <color name="accent_cyan">#55E6FF</color>
+    <color name="accent_green">#61F2C2</color>
+    <color name="accent_amber">#FFC45C</color>
+    <color name="accent_coral">#FF6B81</color>
+    <color name="accent_orange">#FF8A4C</color>
+    <color name="accent_white">#FFFFFF</color>
+    <color name="transparent">#00000000</color>
+
+    <!-- 面板与描边 -->
+    <color name="panel_stroke_solo">#394BE8FF</color>
+    <color name="panel_stroke_multi">#42FF7188</color>
+    <color name="tip_background">#B30B1424</color>
+    <color name="tip_stroke">#268BB8D9</color>
 </resources>

@@ -71,6 +71,9 @@ public class GameOverActivity extends ComponentActivity {
         promptSaveRecord(score);
     }
 
+    /**
+     * 提示输入玩家姓名保存得分，并执行同名高分覆盖/不覆盖判断逻辑
+     */
     private void promptSaveRecord(int score) {
         String modeName = getString(getDifficultyLabelRes(difficulty));
         android.widget.EditText input = new android.widget.EditText(this);
@@ -90,9 +93,27 @@ public class GameOverActivity extends ComponentActivity {
                     }
                     String time = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.CHINA).format(new java.util.Date());
                     RecordDao dao = new RecordDaoImpl(this);
-                    dao.addRecord(new Record(username, score, time, modeName));
-                    Toast.makeText(this, "成绩保存成功", Toast.LENGTH_SHORT).show();
 
+                    // 检查当前模式下是否已有同名玩家的记录
+                    Record existingRecord = dao.getRecordByNameAndMode(username, modeName);
+                    if (existingRecord != null) {
+                        if (score > existingRecord.getScore()) {
+                            // 新分数更高，覆盖更新原记录的分数和时间
+                            existingRecord.setScore(score);
+                            existingRecord.setTime(time);
+                            dao.updateRecord(existingRecord);
+                            Toast.makeText(this, "打破个人纪录！高分覆盖为 " + score + " 分", Toast.LENGTH_LONG).show();
+                        } else {
+                            // 新分数未超越，提示并保持原高分记录不更新
+                            Toast.makeText(this, "已存在最高纪录 (" + existingRecord.getScore() + " 分)，本次得分未超越，未作覆盖", Toast.LENGTH_LONG).show();
+                        }
+                    } else {
+                        // 无同名记录，直接插入新记录
+                        dao.addRecord(new Record(username, score, time, modeName));
+                        Toast.makeText(this, "成绩保存成功！", Toast.LENGTH_SHORT).show();
+                    }
+
+                    // 跳转至排行榜界面展示对应模式的榜单
                     Intent intent = new Intent(this, edu.hitsz.record.RecordActivity.class);
                     intent.putExtra(edu.hitsz.record.RecordActivity.EXTRA_GAME_MODE, modeName);
                     startActivity(intent);

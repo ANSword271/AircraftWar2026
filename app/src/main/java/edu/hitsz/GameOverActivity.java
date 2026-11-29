@@ -16,6 +16,9 @@ import edu.hitsz.application.game.GameDifficulty;
 import edu.hitsz.music.GameAudioManager;
 import edu.hitsz.presentation.GameOverAction;
 import edu.hitsz.presentation.GameOverViewModel;
+import edu.hitsz.record.Record;
+import edu.hitsz.record.RecordDao;
+import edu.hitsz.record.RecordDaoImpl;
 
 /**
  * 单人游戏结束后的结算页面。
@@ -64,6 +67,38 @@ public class GameOverActivity extends ComponentActivity {
         bindActions();
         observeNavigation();
         hideSystemBars();
+
+        promptSaveRecord(score);
+    }
+
+    private void promptSaveRecord(int score) {
+        String modeName = getString(getDifficultyLabelRes(difficulty));
+        android.widget.EditText input = new android.widget.EditText(this);
+        input.setHint("请输入玩家姓名");
+        input.setText("玩家1");
+        input.setSelection(input.getText().length());
+
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("记录得分 (" + modeName + "模式)")
+                .setMessage("当前得分：" + score + "，请输入姓名保存到排行榜：")
+                .setView(input)
+                .setCancelable(false)
+                .setPositiveButton("保存并查看排行榜", (dialog, which) -> {
+                    String username = input.getText().toString().trim();
+                    if (username.isEmpty()) {
+                        username = "匿名玩家";
+                    }
+                    String time = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.CHINA).format(new java.util.Date());
+                    RecordDao dao = new RecordDaoImpl(this);
+                    dao.addRecord(new Record(username, score, time, modeName));
+                    Toast.makeText(this, "成绩保存成功", Toast.LENGTH_SHORT).show();
+
+                    Intent intent = new Intent(this, edu.hitsz.record.RecordActivity.class);
+                    intent.putExtra(edu.hitsz.record.RecordActivity.EXTRA_GAME_MODE, modeName);
+                    startActivity(intent);
+                })
+                .setNegativeButton("不保存", null)
+                .show();
     }
 
     private int getDifficultyLabelRes(GameDifficulty gameDifficulty) {
@@ -116,12 +151,10 @@ public class GameOverActivity extends ComponentActivity {
                     finish();
                     break;
                 case OPEN_LEADERBOARD:
-                    // todo:结束界面排行榜入口
-                    Toast.makeText(
-                            this,
-                            R.string.leaderboard_placeholder,
-                            Toast.LENGTH_SHORT
-                    ).show();
+                    String modeName = getString(getDifficultyLabelRes(difficulty));
+                    Intent intent = new Intent(this, edu.hitsz.record.RecordActivity.class);
+                    intent.putExtra(edu.hitsz.record.RecordActivity.EXTRA_GAME_MODE, modeName);
+                    startActivity(intent);
                     break;
                 case BACK_TO_MENU:
                     navigateBackToMenu();

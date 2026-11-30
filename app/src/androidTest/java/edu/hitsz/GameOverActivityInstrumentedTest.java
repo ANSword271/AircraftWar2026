@@ -24,6 +24,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import edu.hitsz.application.game.GameDifficulty;
+import edu.hitsz.presentation.game.GameActivity;
+import edu.hitsz.presentation.gameover.GameOverActivity;
 
 /**
  * 游戏结束页展示和按钮导航测试。

@@ -1,4 +1,4 @@
-package edu.hitsz.record;
+package edu.hitsz.presentation.record;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -7,6 +7,8 @@ import androidx.lifecycle.ViewModel;
 import java.util.List;
 
 import edu.hitsz.presentation.Event;
+import edu.hitsz.record.Record;
+import edu.hitsz.record.RecordDao;
 
 /**
  * 排行榜界面的 ViewModel

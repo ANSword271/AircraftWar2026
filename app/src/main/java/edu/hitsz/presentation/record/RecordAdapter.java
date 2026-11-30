@@ -1,4 +1,4 @@
-package edu.hitsz.record;
+package edu.hitsz.presentation.record;
 
 import android.content.Context;
 import android.graphics.Color;
@@ -11,6 +11,7 @@ import android.widget.TextView;
 import java.util.List;
 
 import edu.hitsz.R;
+import edu.hitsz.record.Record;
 
 /**
  * 自定义排行榜 BaseAdapter

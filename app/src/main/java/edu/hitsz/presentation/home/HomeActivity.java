@@ -1,4 +1,4 @@
-package edu.hitsz;
+package edu.hitsz.presentation.home;
 
 import android.os.Bundle;
 import android.view.WindowInsets;
@@ -10,18 +10,18 @@ import android.widget.Toast;
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
+import edu.hitsz.presentation.game.GameActivity;
+import edu.hitsz.R;
 import edu.hitsz.music.GameAudioManager;
 import edu.hitsz.application.game.GameDifficulty;
-import edu.hitsz.presentation.DifficultyAction;
-import edu.hitsz.presentation.DifficultyViewModel;
 
 /**
  * 首页菜单控制器。
  * 负责绑定控件、观察导航事件和执行页面跳转。
  */
-public class MainActivity extends ComponentActivity {
+public class HomeActivity extends ComponentActivity {
 
-    private DifficultyViewModel viewModel;
+    private HomeViewModel viewModel;
     private GameAudioManager audioManager;
 
     @Override
@@ -31,12 +31,12 @@ public class MainActivity extends ComponentActivity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         // 允许内容扩展到系统栏区域
         getWindow().setDecorFitsSystemWindows(false);
-        setContentView(R.layout.activity_difficulty);
+        setContentView(R.layout.activity_home);
         audioManager = GameAudioManager.acquire(this);
         bindAudioSwitch();
 
-        // 通过 ViewModelProvider 获取 DifficultyViewModel 对象，避免旋转屏幕时 ViewModel 状态被销毁
-        viewModel = new ViewModelProvider(this).get(DifficultyViewModel.class);
+        // 通过 ViewModelProvider 获取 HomeViewModel 对象，避免旋转屏幕时 ViewModel 状态被销毁
+        viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
         bindActions();
         observeNavigation();
         hideSystemBars();
@@ -65,10 +65,10 @@ public class MainActivity extends ComponentActivity {
         );
     }
 
-    // 注册 DifficultyViewModel.navigation 的观察者
+    // 注册 HomeViewModel.navigation 的观察者
     private void observeNavigation() {
         viewModel.getNavigation().observe(this, event -> {
-            DifficultyAction action = event.getContentIfNotHandled();
+            HomeNavigationAction action = event.getContentIfNotHandled();
             if (action == null) {
                 return;
             }

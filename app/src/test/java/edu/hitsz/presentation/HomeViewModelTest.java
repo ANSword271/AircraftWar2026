@@ -12,11 +12,13 @@ import org.junit.Before;
 import org.junit.Test;
 
 import edu.hitsz.application.game.GameDifficulty;
+import edu.hitsz.presentation.home.HomeNavigationAction;
+import edu.hitsz.presentation.home.HomeViewModel;
 
 /**
- * 难度选择 ViewModel 与一次性事件测试。
+ * 主页 ViewModel 与一次性事件测试。
  */
-public class DifficultyViewModelTest {
+public class HomeViewModelTest {
 
     @Before
     public void setUpMainThreadExecutor() {
@@ -45,28 +47,28 @@ public class DifficultyViewModelTest {
 
     @Test
     public void selectDifficulty_publishesConsumableStartGameAction() {
-        DifficultyViewModel viewModel = new DifficultyViewModel();
+        HomeViewModel viewModel = new HomeViewModel();
 
         viewModel.selectDifficulty(GameDifficulty.HARD);
 
-        Event<DifficultyAction> event = viewModel.getNavigation().getValue();
+        Event<HomeNavigationAction> event = viewModel.getNavigation().getValue();
         assertNotNull(event);
-        DifficultyAction action = event.getContentIfNotHandled();
+        HomeNavigationAction action = event.getContentIfNotHandled();
         assertNotNull(action);
-        assertEquals(DifficultyAction.Target.START_GAME, action.getTarget());
+        assertEquals(HomeNavigationAction.Target.START_GAME, action.getTarget());
         assertEquals(GameDifficulty.HARD, action.getDifficulty());
         assertNull(event.getContentIfNotHandled());
     }
 
     @Test
     public void selectAllDifficulties_publishesMatchingDifficulty() {
-        DifficultyViewModel viewModel = new DifficultyViewModel();
+        HomeViewModel viewModel = new HomeViewModel();
 
         for (GameDifficulty difficulty : GameDifficulty.values()) {
             viewModel.selectDifficulty(difficulty);
-            Event<DifficultyAction> event = viewModel.getNavigation().getValue();
+            Event<HomeNavigationAction> event = viewModel.getNavigation().getValue();
             assertNotNull(event);
-            DifficultyAction action = event.getContentIfNotHandled();
+            HomeNavigationAction action = event.getContentIfNotHandled();
             assertNotNull(action);
             assertEquals(difficulty, action.getDifficulty());
         }
@@ -74,15 +76,15 @@ public class DifficultyViewModelTest {
 
     @Test
     public void openOnlineLobby_publishesOnlineNavigationAction() {
-        DifficultyViewModel viewModel = new DifficultyViewModel();
+        HomeViewModel viewModel = new HomeViewModel();
 
         viewModel.openOnlineLobby();
 
-        Event<DifficultyAction> event = viewModel.getNavigation().getValue();
+        Event<HomeNavigationAction> event = viewModel.getNavigation().getValue();
         assertNotNull(event);
-        DifficultyAction action = event.getContentIfNotHandled();
+        HomeNavigationAction action = event.getContentIfNotHandled();
         assertNotNull(action);
-        assertEquals(DifficultyAction.Target.OPEN_ONLINE_LOBBY, action.getTarget());
+        assertEquals(HomeNavigationAction.Target.OPEN_ONLINE_LOBBY, action.getTarget());
         assertNull(action.getDifficulty());
     }
 }

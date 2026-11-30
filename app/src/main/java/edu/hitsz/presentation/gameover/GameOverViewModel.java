@@ -1,8 +1,10 @@
-package edu.hitsz.presentation;
+package edu.hitsz.presentation.gameover;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
+
+import edu.hitsz.presentation.Event;
 
 /**
  * 游戏结束页的导航控制器。

@@ -1,4 +1,4 @@
-package edu.hitsz;
+package edu.hitsz.presentation.gameover;
 
 import android.content.Context;
 import android.content.Intent;
@@ -12,10 +12,12 @@ import android.widget.Toast;
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
+import edu.hitsz.presentation.game.GameActivity;
+import edu.hitsz.R;
 import edu.hitsz.application.game.GameDifficulty;
 import edu.hitsz.music.GameAudioManager;
-import edu.hitsz.presentation.GameOverAction;
-import edu.hitsz.presentation.GameOverViewModel;
+import edu.hitsz.presentation.home.HomeActivity;
+import edu.hitsz.presentation.record.RecordActivity;
 import edu.hitsz.record.Record;
 import edu.hitsz.record.RecordDao;
 import edu.hitsz.record.RecordDaoImpl;
@@ -114,8 +116,8 @@ public class GameOverActivity extends ComponentActivity {
                     }
 
                     // 跳转至排行榜界面展示对应模式的榜单
-                    Intent intent = new Intent(this, edu.hitsz.record.RecordActivity.class);
-                    intent.putExtra(edu.hitsz.record.RecordActivity.EXTRA_GAME_MODE, modeName);
+                    Intent intent = new Intent(this, RecordActivity.class);
+                    intent.putExtra(RecordActivity.EXTRA_GAME_MODE, modeName);
                     startActivity(intent);
                 })
                 .setNegativeButton("不保存", null)
@@ -173,8 +175,8 @@ public class GameOverActivity extends ComponentActivity {
                     break;
                 case OPEN_LEADERBOARD:
                     String modeName = getString(getDifficultyLabelRes(difficulty));
-                    Intent intent = new Intent(this, edu.hitsz.record.RecordActivity.class);
-                    intent.putExtra(edu.hitsz.record.RecordActivity.EXTRA_GAME_MODE, modeName);
+                    Intent intent = new Intent(this, RecordActivity.class);
+                    intent.putExtra(RecordActivity.EXTRA_GAME_MODE, modeName);
                     startActivity(intent);
                     break;
                 case BACK_TO_MENU:
@@ -187,7 +189,7 @@ public class GameOverActivity extends ComponentActivity {
     }
 
     private void navigateBackToMenu() {
-        Intent intent = new Intent(this, MainActivity.class);
+        Intent intent = new Intent(this, HomeActivity.class);
         // 清除 Activity 返回栈中菜单页面之上的页面
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         startActivity(intent);

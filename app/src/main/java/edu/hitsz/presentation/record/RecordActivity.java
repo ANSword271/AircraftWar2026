@@ -1,4 +1,4 @@
-package edu.hitsz.record;
+package edu.hitsz.presentation.record;
 
 import android.app.AlertDialog;
 import android.content.Intent;
@@ -15,8 +15,11 @@ import androidx.lifecycle.ViewModelProvider;
 import java.util.ArrayList;
 import java.util.List;
 
-import edu.hitsz.MainActivity;
+import edu.hitsz.presentation.home.HomeActivity;
 import edu.hitsz.R;
+import edu.hitsz.record.Record;
+import edu.hitsz.record.RecordDao;
+import edu.hitsz.record.RecordDaoImpl;
 
 /**
  * 排行榜主界面 Activity (遵循 MVVM 架构)
@@ -84,7 +87,7 @@ public class RecordActivity extends ComponentActivity {
 
         // 返回主菜单按钮
         buttonBackMenu.setOnClickListener(v -> {
-            Intent intent = new Intent(RecordActivity.this, MainActivity.class);
+            Intent intent = new Intent(RecordActivity.this, HomeActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             startActivity(intent);
             finish();

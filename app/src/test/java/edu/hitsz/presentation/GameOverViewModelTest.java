@@ -11,6 +11,9 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import edu.hitsz.presentation.gameover.GameOverAction;
+import edu.hitsz.presentation.gameover.GameOverViewModel;
+
 /**
  * 游戏结束页 ViewModel 测试。
  */

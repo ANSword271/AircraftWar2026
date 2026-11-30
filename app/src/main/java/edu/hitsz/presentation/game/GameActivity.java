@@ -1,4 +1,4 @@
-package edu.hitsz;
+package edu.hitsz.presentation.game;
 
 import android.content.Context;
 import android.content.Intent;
@@ -10,11 +10,13 @@ import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
 
+import edu.hitsz.R;
 import edu.hitsz.application.ImageManager;
 import edu.hitsz.application.game.BaseGame;
 import edu.hitsz.application.game.Game;
 import edu.hitsz.application.game.GameDifficulty;
 import edu.hitsz.application.game.GameFactory;
+import edu.hitsz.presentation.gameover.GameOverActivity;
 
 /**
  * 游戏运行宿主。

@@ -1,11 +1,11 @@
-package edu.hitsz.presentation;
+package edu.hitsz.presentation.home;
 
 import edu.hitsz.application.game.GameDifficulty;
 
 /**
- * 难度选择页产生的导航动作。
+ * 主页产生的导航动作。
  */
-public final class DifficultyAction {
+public final class HomeNavigationAction {
 
     public enum Target {
         START_GAME,
@@ -15,20 +15,20 @@ public final class DifficultyAction {
     private final Target target;
     private final GameDifficulty difficulty;
 
-    private DifficultyAction(Target target, GameDifficulty difficulty) {
+    private HomeNavigationAction(Target target, GameDifficulty difficulty) {
         this.target = target;
         this.difficulty = difficulty;
     }
 
-    public static DifficultyAction startGame(GameDifficulty difficulty) {
+    public static HomeNavigationAction startGame(GameDifficulty difficulty) {
         if (difficulty == null) {
             throw new IllegalArgumentException("游戏难度不能为空");
         }
-        return new DifficultyAction(Target.START_GAME, difficulty);
+        return new HomeNavigationAction(Target.START_GAME, difficulty);
     }
 
-    public static DifficultyAction openOnlineLobby() {
-        return new DifficultyAction(Target.OPEN_ONLINE_LOBBY, null);
+    public static HomeNavigationAction openOnlineLobby() {
+        return new HomeNavigationAction(Target.OPEN_ONLINE_LOBBY, null);
     }
 
     public Target getTarget() {

@@ -1,4 +1,4 @@
-package edu.hitsz.presentation;
+package edu.hitsz.presentation.gameover;
 
 /**
  * 游戏结束页产生的导航动作。

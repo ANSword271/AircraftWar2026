@@ -22,12 +22,14 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import edu.hitsz.application.game.GameDifficulty;
+import edu.hitsz.presentation.game.GameActivity;
+import edu.hitsz.presentation.home.HomeActivity;
 
 /**
- * 验证难度按钮通过 ViewModel 导航到游戏页面。
+ * 验证主页难度入口通过 ViewModel 导航到游戏页面。
  */
 @RunWith(AndroidJUnit4.class)
-public class DifficultyNavigationInstrumentedTest {
+public class HomeNavigationInstrumentedTest {
 
     private Instrumentation instrumentation;
     private ActivityMonitor gameMonitor;
@@ -68,14 +70,14 @@ public class DifficultyNavigationInstrumentedTest {
 
     @Test
     public void onlineButton_showsPlaceholderWithoutLeavingPage() {
-        try (ActivityScenario<MainActivity> ignored = ActivityScenario.launch(MainActivity.class)) {
+        try (ActivityScenario<HomeActivity> ignored = ActivityScenario.launch(HomeActivity.class)) {
             onView(withId(R.id.button_two_player)).perform(click());
             onView(withId(R.id.button_two_player)).check(matches(isDisplayed()));
         }
     }
 
     private void assertStartsGame(int buttonId, GameDifficulty expectedDifficulty) {
-        try (ActivityScenario<MainActivity> ignored = ActivityScenario.launch(MainActivity.class)) {
+        try (ActivityScenario<HomeActivity> ignored = ActivityScenario.launch(HomeActivity.class)) {
             onView(withId(buttonId)).perform(click());
 
             Activity gameActivity = gameMonitor.waitForActivityWithTimeout(5000);

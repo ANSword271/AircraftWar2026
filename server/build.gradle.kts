@@ -1,4 +1,1 @@
-// Top-level build file where you can add configuration options common to all sub-projects/modules.
-plugins {
-    alias(libs.plugins.android.application) apply false
-}
+// 服务端根构建文件。具体 Java Application 配置位于 app 模块。

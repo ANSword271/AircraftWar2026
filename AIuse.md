@@ -11,3 +11,8 @@
 - 2026-11-28：原本`HomeViewModel`类的`navigation`属性内部值为裸露`HomeNavigationAction`对象，经AI审阅后增加`Event`包装，以确保每个导航动作只被执行一次。
 - 2026-11-28：原本`HomeActivity`类持有的`HomeViewModel`对象直接使用`new`构造，经AI审阅后改为通过`ViewModelProvider`获取，以避免旋转屏幕重建`HomeActivity`时 ViewModel 状态被销毁。
 - 2026-11-28：原本`GameAudioPlayer`类直接调用`MediaPlayer`类和`SoundPool`类，经AI审阅后增加一层`MyMediaPlayer`和`MySoundPool`封装，避免`GameAudioPlayer`类过于臃肿。
+- 2026-12-11：==与AI讨论确定通信报文约定（包含命令及字段）==
+- 2026-12-11：给出socket编程的最小示例
+- 2026-12-11：给出将字符串消息解析为json对象以及从json对象从获取字段信息的最小示例
+- 2026-12-11：==与AI讨论确定：`ClientSession`类中的`writeloop`写入任务由自身管理的线程执行，而`readloop`读取任务由`BattleServer`类中创建线程池执行。==因为后者的调用时机在`BattleServer`类的`acceptLoop`方法中确定，若由`ClientSession`类管理的线程执行会导致读取线程的创建销毁和运行分散在两个类中。
+- 2026-12-11：==原本`BattleServer`类中的`started`和`running`以及`ClientSession`中的`closed`等状态标志变量均采用`boolean`类型，经AI审阅后改为`AtomicBoolean`类型，以确保线程安全==

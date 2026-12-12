@@ -21,7 +21,7 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertThrows;
 
 /**
- * 通过真实 TCP 连接验证服务端启动、报文分帧和自动匹配。
+ * 通过真实 TCP 连接验证服务端匹配、分数同步、阵亡与结算流程。
  */
 public class BattleServerIntegrationTest {
 
@@ -44,14 +44,7 @@ public class BattleServerIntegrationTest {
 
     @Test
     public void sameDifficultyPlayers_receiveWaitingThenStart() throws Exception {
-        first = connect();
-        second = connect();
-
-        first.sendJoin("玩家甲", "NORMAL");
-        assertEquals("WAITING", first.readType());
-
-        second.sendJoin("玩家乙", "NORMAL");
-        JsonObject firstStart = first.readJson();
+        JsonObject firstStart = createMatchedPair();
         JsonObject secondStart = second.readJson();
 
         assertEquals("START", firstStart.get("type").getAsString());
@@ -96,6 +89,64 @@ public class BattleServerIntegrationTest {
         assertEquals("WAITING", first.readType());
     }
 
+    @Test
+    public void scoreAndDeathMessages_syncScoresAndSettleIdentically() throws Exception {
+        JsonObject firstStart = createMatchedPair();
+        JsonObject secondStart = second.readJson();
+        String firstPlayerId = firstStart.get("playerId").getAsString();
+
+        first.sendScore(300);
+        assertEquals(300, second.readJson().get("score").getAsInt());
+
+        second.sendScore(100);
+        assertEquals(100, first.readJson().get("score").getAsInt());
+
+        first.sendDead(300);
+        JsonObject opponentDead = second.readJson();
+        assertEquals("OPPONENT_DEAD", opponentDead.get("type").getAsString());
+        assertEquals(300, opponentDead.get("score").getAsInt());
+
+        second.sendScore(250);
+        JsonObject continuedScore = first.readJson();
+        assertEquals("OPPONENT_SCORE", continuedScore.get("type").getAsString());
+        assertEquals(250, continuedScore.get("score").getAsInt());
+
+        second.sendDead(250);
+        JsonObject firstSeesDead = first.readJson();
+        assertEquals("OPPONENT_DEAD", firstSeesDead.get("type").getAsString());
+
+        JsonObject firstResult = first.readJson();
+        JsonObject secondResult = second.readJson();
+        assertEquals("RESULT", firstResult.get("type").getAsString());
+        assertEquals(firstResult, secondResult);
+        assertEquals("BOTH_DEAD", firstResult.get("reason").getAsString());
+        assertEquals(firstPlayerId, firstResult.get("winnerId").getAsString());
+        assertEquals(2, firstResult.getAsJsonArray("players").size());
+    }
+
+    @Test
+    public void disconnectDuringMatch_awardsWinToRemainingPlayer() throws Exception {
+        createMatchedPair();
+        JsonObject secondStart = second.readJson();
+        String secondPlayerId = secondStart.get("playerId").getAsString();
+
+        first.close();
+        JsonObject result = second.readJson();
+
+        assertEquals("RESULT", result.get("type").getAsString());
+        assertEquals("OPPONENT_DISCONNECTED", result.get("reason").getAsString());
+        assertEquals(secondPlayerId, result.get("winnerId").getAsString());
+    }
+
+    private JsonObject createMatchedPair() throws Exception {
+        first = connect();
+        second = connect();
+        first.sendJoin("玩家甲", "NORMAL");
+        assertEquals("WAITING", first.readType());
+        second.sendJoin("玩家乙", "NORMAL");
+        return first.readJson();
+    }
+
     private TestClient connect() throws IOException {
         return new TestClient(new InetSocketAddress("127.0.0.1", server.getPort()));
     }
@@ -127,6 +178,14 @@ public class BattleServerIntegrationTest {
         private void sendJoin(String name, String difficulty) throws IOException {
             sendRaw("{\"type\":\"JOIN\",\"name\":\"" + name
                     + "\",\"difficulty\":\"" + difficulty + "\"}");
+        }
+
+        private void sendScore(int score) throws IOException {
+            sendRaw("{\"type\":\"SCORE\",\"score\":" + score + "}");
+        }
+
+        private void sendDead(int score) throws IOException {
+            sendRaw("{\"type\":\"DEAD\",\"score\":" + score + "}");
         }
 
         private void sendRaw(String line) throws IOException {

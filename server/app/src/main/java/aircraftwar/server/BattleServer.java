@@ -1,6 +1,6 @@
 package aircraftwar.server;
 
-import aircraftwar.server.match.Matchmaker;
+import aircraftwar.server.battle.BattleManager;
 import aircraftwar.server.net.ClientMessageHandler;
 import aircraftwar.server.net.ClientSession;
 import aircraftwar.server.protocol.MessageCodec;
@@ -41,7 +41,7 @@ public final class BattleServer implements ClientMessageHandler, AutoCloseable {
     private final int requestedPort;
     // 多个客户端会话共享一个消息编解码器实例
     private final MessageCodec codec = new MessageCodec();
-    private final Matchmaker matchmaker = new Matchmaker();
+    private final BattleManager battleManager = new BattleManager();
     private final Set<ClientSession> sessions = ConcurrentHashMap.newKeySet();
     // start 方法在一开始就将 started 置为 true
     private final AtomicBoolean started = new AtomicBoolean(false);
@@ -160,23 +160,32 @@ public final class BattleServer implements ClientMessageHandler, AutoCloseable {
             return;
         }
         if (message instanceof ProtocolMessages.Join join) {
-            matchmaker.join(session, join.name(), join.difficulty());
+            battleManager.join(session, join.name(), join.difficulty());
             return;
         }
         if (message instanceof ProtocolMessages.Leave) {
-            matchmaker.leave(session);
+            battleManager.leave(session);
             session.close();
             return;
         }
-        if (message instanceof ProtocolMessages.Score || message instanceof ProtocolMessages.Dead) {
-            // todo: 分数同步与阵亡处理
+        if (message instanceof ProtocolMessages.Score score) {
+            battleManager.updateScore(session, score.score());
+            return;
+        }
+        if (message instanceof ProtocolMessages.Dead dead) {
+            battleManager.markDead(session, dead.score());
         }
     }
 
     @Override
     public void onDisconnected(ClientSession session) {
         sessions.remove(session);
-        matchmaker.disconnect(session);
+        if (running.get()) {
+            battleManager.disconnect(session);
+        } else {
+            // 服务端主动关闭时不需要把对手判为断线获胜。
+            battleManager.cancel(session);
+        }
         LOGGER.info(() -> "客户端连接已移除: " + session.connectionId());
     }
     // endregion

@@ -11,12 +11,13 @@ public final class ProtocolMessages {
     }
 
     /** 客户端发送给服务端的消息。 */
-    public interface ClientMessage {
+    public sealed interface ClientMessage permits Join, Score, Dead, Leave, Pong {
         MessageType type();
     }
 
     /** 服务端发送给客户端的消息。 */
-    public interface ServerMessage {
+    public sealed interface ServerMessage permits Waiting, Start, OpponentScore,
+            OpponentDead, Result, MatchAborted, ErrorMessage, Ping {
         MessageType type();
     }
 

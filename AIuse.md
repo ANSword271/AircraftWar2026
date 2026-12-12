@@ -18,3 +18,5 @@
 - 2026-12-11：==原本`BattleServer`类中的`started`和`running`以及`ClientSession`中的`closed`等状态标志变量均采用`boolean`类型，经AI审阅后改为`AtomicBoolean`类型，以确保线程安全==
 
 - 
+
+- 2026-12-12：在 client 模块实现步骤 6，使用 Java 17 record 协议、线程安全 TCP 客户端和 OnlineBattleViewModel，完成连接、分数、阵亡、结算与心跳状态处理，并补充真实 Socket 和 ViewModel 测试。

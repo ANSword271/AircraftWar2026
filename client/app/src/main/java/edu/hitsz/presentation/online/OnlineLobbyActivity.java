@@ -1,5 +1,6 @@
 package edu.hitsz.presentation.online;
 
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -14,15 +15,20 @@ import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
 import androidx.lifecycle.ViewModelProvider;
 
 import edu.hitsz.R;
+import edu.hitsz.application.ImageManager;
+import edu.hitsz.application.game.Game;
 import edu.hitsz.application.game.GameDifficulty;
+import edu.hitsz.application.game.GameFactory;
 
 /**
  * 联网大厅与联机战斗状态宿主。
@@ -43,6 +49,7 @@ public class OnlineLobbyActivity extends ComponentActivity {
             "android.permission.ACCESS_LOCAL_NETWORK";
 
     private OnlineBattleViewModel viewModel;
+    private OnlineGameView onlineGameView;
 
     // UI 组件
     private View lobbyScroll;       // 联机大厅界面
@@ -57,6 +64,8 @@ public class OnlineLobbyActivity extends ComponentActivity {
 
     private TextView selfScoreText;
     private TextView opponentScoreText;
+    private FrameLayout gameSurfaceContainer;
+    private TextView battlePlaceholder;
     private View countdownOverlay;
     private TextView countdownText;
     private View battleStatusOverlay;
@@ -77,12 +86,13 @@ public class OnlineLobbyActivity extends ComponentActivity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setDecorFitsSystemWindows(false);
         setContentView(R.layout.activity_online_lobby);
+        ImageManager.initialize(this);
 
         restoreCountdownState(savedInstanceState);
         bindViews();
         loadPreferences();
-        bindActions();
         viewModel = new ViewModelProvider(this).get(OnlineBattleViewModel.class);
+        bindActions();
         viewModel.getUiState().observe(this, this::renderState);
         renderState(viewModel.getUiState().getValue());
         hideSystemBars();
@@ -97,6 +107,7 @@ public class OnlineLobbyActivity extends ComponentActivity {
     @Override
     protected void onDestroy() {
         cancelTimerOnly();
+        stopOnlineGameView();
         super.onDestroy();
     }
 
@@ -131,6 +142,8 @@ public class OnlineLobbyActivity extends ComponentActivity {
 
         selfScoreText = findViewById(R.id.text_online_self_score);
         opponentScoreText = findViewById(R.id.text_online_opponent_score);
+        gameSurfaceContainer = findViewById(R.id.container_online_game_surface);
+        battlePlaceholder = findViewById(R.id.text_online_battle_placeholder);
         countdownOverlay = findViewById(R.id.overlay_online_countdown);
         countdownText = findViewById(R.id.text_online_countdown);
         battleStatusOverlay = findViewById(R.id.overlay_online_battle_status);
@@ -176,8 +189,18 @@ public class OnlineLobbyActivity extends ComponentActivity {
         connectButton.setOnClickListener(view -> connectToServer());
         cancelButton.setOnClickListener(view -> cancelAndReturn());
         battleBackButton.setOnClickListener(view -> finish());
+        getOnBackPressedDispatcher().addCallback(
+                this,
+                new OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        handleBackPressed();
+                    }
+                }
+        );
     }
 
+    // region: 连接操作逻辑
     private void connectToServer() {
         hideKeyboard();
         final OnlineLobbyInput input;
@@ -196,6 +219,7 @@ public class OnlineLobbyActivity extends ComponentActivity {
         }
 
         savePreferences(input);
+        // 若没有访问本地网络所需的运行时权限，向用户发起请求
         if (!ensureLocalNetworkPermission()) {
             pendingConnectAfterPermission = true;
             requestPermissions(
@@ -207,63 +231,6 @@ public class OnlineLobbyActivity extends ComponentActivity {
         connectWithInput(input);
     }
 
-    private boolean ensureLocalNetworkPermission() {
-        if (Build.VERSION.SDK_INT < LOCAL_NETWORK_PERMISSION_MIN_SDK) {
-            return true;
-        }
-        return checkSelfPermission(PERMISSION_ACCESS_LOCAL_NETWORK)
-                == PackageManager.PERMISSION_GRANTED;
-    }
-
-    private void connectWithInput(OnlineLobbyInput input) {
-        try {
-            viewModel.connect(
-                    input.getServerHost(),
-                    input.getServerPort(),
-                    input.getPlayerName(),
-                    input.getDifficulty()
-            );
-        } catch (RuntimeException exception) {
-            lobbyStatus.setText(getString(
-                    R.string.online_status_error_format,
-                    exception.getMessage()
-            ));
-        }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(
-            int requestCode,
-            String[] permissions,
-            int[] grantResults
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode != REQUEST_LOCAL_NETWORK_PERMISSION) {
-            return;
-        }
-        boolean granted = grantResults.length > 0
-                && grantResults[0] == PackageManager.PERMISSION_GRANTED;
-        boolean shouldConnect = pendingConnectAfterPermission;
-        pendingConnectAfterPermission = false;
-        if (granted && shouldConnect) {
-            connectToServer();
-        } else if (!granted) {
-            lobbyStatus.setText(R.string.online_local_network_permission_required);
-            Toast.makeText(
-                    this,
-                    R.string.online_local_network_permission_required,
-                    Toast.LENGTH_SHORT
-            ).show();
-        }
-    }
-
-    private void cancelAndReturn() {
-        cancelCountdown();
-        viewModel.sendLeave();
-        finish();
-    }
-
-    // region: 辅助函数
     private void hideKeyboard() {
         View focused = getCurrentFocus();
         if (focused == null) {
@@ -304,7 +271,101 @@ public class OnlineLobbyActivity extends ComponentActivity {
                 .putString(PREF_DIFFICULTY, input.getDifficulty().name())
                 .apply();
     }
-        // endregion
+
+    /**
+     * 确认是否具有访问本地网络所需要的运行时权限
+     */
+    private boolean ensureLocalNetworkPermission() {
+        if (Build.VERSION.SDK_INT < LOCAL_NETWORK_PERMISSION_MIN_SDK) {
+            return true;
+        }
+        return checkSelfPermission(PERMISSION_ACCESS_LOCAL_NETWORK)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(
+            int requestCode,
+            String[] permissions,
+            int[] grantResults
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQUEST_LOCAL_NETWORK_PERMISSION) {
+            return;
+        }
+        boolean granted = grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+        boolean shouldConnect = pendingConnectAfterPermission;
+        pendingConnectAfterPermission = false;
+        if (granted && shouldConnect) {
+            connectToServer();
+        } else if (!granted) {
+            lobbyStatus.setText(R.string.online_local_network_permission_required);
+            Toast.makeText(
+                    this,
+                    R.string.online_local_network_permission_required,
+                    Toast.LENGTH_SHORT
+            ).show();
+        }
+    }
+
+    private void connectWithInput(OnlineLobbyInput input) {
+        try {
+            viewModel.connect(
+                    input.getServerHost(),
+                    input.getServerPort(),
+                    input.getPlayerName(),
+                    input.getDifficulty()
+            );
+        } catch (RuntimeException exception) {
+            lobbyStatus.setText(getString(
+                    R.string.online_status_error_format,
+                    exception.getMessage()
+            ));
+        }
+    }
+    // endregion
+
+    private void cancelAndReturn() {
+        cancelCountdown();
+        stopOnlineGameView();
+        viewModel.sendLeave();
+        finish();
+    }
+
+    // region: 返回操作逻辑
+    /**
+     * 执行返回操作时的处理
+     */
+    private void handleBackPressed() {
+        OnlineBattleUiState state = viewModel.getUiState().getValue();
+        if (state != null && shouldConfirmMatchExit(state.getStatus())) {
+            showExitConfirmation();
+        } else {
+            finish();
+        }
+    }
+
+    private boolean shouldConfirmMatchExit(OnlineBattleUiState.Status status) {
+        return status == OnlineBattleUiState.Status.COUNTDOWN
+                || status == OnlineBattleUiState.Status.PLAYING
+                || status == OnlineBattleUiState.Status.LOCAL_DEAD;
+    }
+
+    private void showExitConfirmation() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.online_exit_confirm_title)
+                .setMessage(R.string.online_exit_confirm_message)
+                .setNegativeButton(R.string.online_exit_continue, null)
+                .setPositiveButton(R.string.online_exit_confirm, (dialog, which) -> {
+                    cancelCountdown();
+                    stopOnlineGameView();
+                    viewModel.sendLeave();
+                    finish();
+                })
+                .show();
+    }
+    // endregion
     // endregion
 
     // region: UI 状态变化响应
@@ -347,6 +408,7 @@ public class OnlineLobbyActivity extends ComponentActivity {
                 cancelCountdown();
                 countdownOverlay.setVisibility(View.GONE);
                 battleStatusOverlay.setVisibility(View.GONE);
+                ensureOnlineGameView(state);
                 break;
             case LOCAL_DEAD:
                 showBattle();
@@ -361,6 +423,7 @@ public class OnlineLobbyActivity extends ComponentActivity {
             case FINISHED:
                 showBattle();
                 cancelCountdown();
+                stopOnlineGameView();
                 countdownOverlay.setVisibility(View.GONE);
                 showFinishedState(state);
                 break;
@@ -374,6 +437,7 @@ public class OnlineLobbyActivity extends ComponentActivity {
     }
 
     private void showLobby() {
+        stopOnlineGameView();
         lobbyScroll.setVisibility(View.VISIBLE);
         battleContainer.setVisibility(View.GONE);
         countdownOverlay.setVisibility(View.GONE);
@@ -383,6 +447,35 @@ public class OnlineLobbyActivity extends ComponentActivity {
     private void showBattle() {
         lobbyScroll.setVisibility(View.GONE);
         battleContainer.setVisibility(View.VISIBLE);
+    }
+
+    /**
+     * 确保 OnlineGameView 对象已创建
+     */
+    private void ensureOnlineGameView(OnlineBattleUiState state) {
+        if (onlineGameView != null) {
+            return;
+        }
+        Game game = GameFactory.create(state.getDifficulty());
+        onlineGameView = new OnlineGameView(this, game, viewModel);
+        gameSurfaceContainer.addView(
+                onlineGameView,
+                new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.MATCH_PARENT
+                )
+        );
+        battlePlaceholder.setVisibility(View.GONE);
+    }
+
+    private void stopOnlineGameView() {
+        if (onlineGameView == null) {
+            return;
+        }
+        onlineGameView.shutdownGame();
+        gameSurfaceContainer.removeView(onlineGameView);
+        onlineGameView = null;
+        battlePlaceholder.setVisibility(View.VISIBLE);
     }
 
     private void updateBattleHud(OnlineBattleUiState state) {
@@ -460,6 +553,7 @@ public class OnlineLobbyActivity extends ComponentActivity {
 
     private void renderErrorState(OnlineBattleUiState state) {
         cancelCountdown();
+        stopOnlineGameView();
         String detail = state.getErrorMessage();
         if (detail == null || detail.isBlank()) {
             detail = state.getErrorCode();

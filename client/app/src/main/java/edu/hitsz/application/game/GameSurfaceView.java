@@ -17,62 +17,55 @@ import android.view.SurfaceView;
 import java.util.List;
 
 import edu.hitsz.application.GameConfig;
-import edu.hitsz.music.GameAudioManager;
 import edu.hitsz.basic.AbstractFlyingObject;
+import edu.hitsz.music.GameAudioManager;
 
 /**
- * SurfaceView 游戏循环和输入处理。
- * 子线程负责游戏更新与 Canvas 绘制，不直接操作 Activity 控件。
+ * 单人和联机模式共用的 SurfaceView 游戏循环模板。
+ * 模板负责线程、输入、更新顺序、缩放和基础对象绘制；
+ * 具体模式只在钩子中实现分数上报、结算、HUD 和覆盖层。
  */
-public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runnable {
-    /**
-     * 游戏结束通知回调，保证只触发一次。
-     */
-    public interface OnGameOverListener {
-        void onGameOver(int score);
-    }
+public abstract class GameSurfaceView extends SurfaceView
+        implements SurfaceHolder.Callback, Runnable {
 
-
-    private static final String TAG = "AircraftWarGame"; // 日志标记
+    private static final String TAG = "AircraftWarGameView";
 
     private final Game game;
     private final Paint bitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    /**
-     * 游戏结束时的暗色遮盖Paint
-     */
-    private final Paint overlayPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    protected final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    protected final Paint overlayPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final GameAudioManager audioManager;
 
     private volatile boolean running;
-    private Thread renderThread; // SurfaceView子线程
+    private Thread renderThread;
     private boolean canvasStateLogged;
 
     private volatile boolean touchPending;
     private volatile int touchTargetX;
     private volatile int touchTargetY;
-    private final GameAudioManager audioManager;
-    private OnGameOverListener onGameOverListener;
-    private boolean gameOverNotified;
+
     private boolean musicStarted;
     private volatile boolean audioReleased;
+    private volatile boolean terminated;
 
-
-    // 默认启动正常难度对局
-    public BaseGame(Context context) {
-        this(context, new NormalGame());
-    }
-
-    public BaseGame(Context context, Game game) {
+    /**
+     * @param surfaceOnTop 单机全屏模式为 true；联机模式为 false，使普通 View 遮罩可覆盖游戏
+     */
+    protected GameSurfaceView(Context context, Game game, boolean surfaceOnTop) {
         super(context);
+        if (game == null) {
+            throw new IllegalArgumentException("游戏模型不能为空");
+        }
         audioManager = GameAudioManager.acquire(context);
         this.game = game;
         installGameEventListener();
         this.game.start();
 
-        getHolder().addCallback(this);
-        getHolder().setFormat(PixelFormat.RGBA_8888);
-        // 让 SurfaceView 位于应用窗口上层，避免全屏窗口背景遮挡游戏画面。
-        setZOrderOnTop(true);
+        getHolder().addCallback(this); // 注册回调
+        getHolder().setFormat(PixelFormat.RGBA_8888); // 设置像素格式
+        if (surfaceOnTop) {
+            setZOrderOnTop(true);
+        }
         setFocusable(true);
         setFocusableInTouchMode(true);
         setBackgroundColor(Color.BLACK);
@@ -117,9 +110,12 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
         });
     }
 
-    // region: SurfaceView回调函数
+    // region: SurfaceView 生命周期
     @Override
     public void surfaceCreated(SurfaceHolder holder) {
+        if (terminated) {
+            return;
+        }
         Log.d(TAG, "surface创建");
         boolean restart = !musicStarted;
         musicStarted = true;
@@ -139,24 +135,39 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
     @Override
     public void surfaceDestroyed(SurfaceHolder holder) {
         Log.d(TAG, "surface销毁");
-        audioManager.pauseGameMusic();
+        if (!audioReleased) {
+            audioManager.pauseGameMusic();
+        }
         stopRenderThread();
     }
 
     @Override
     protected void onDetachedFromWindow() {
-        stopRenderThread();
-        audioManager.stopGameMusic();
-        if (!audioReleased) {
-            audioReleased = true;
-            audioManager.release();
-        }
+        shutdownGame();
         super.onDetachedFromWindow();
     }
 
+    /**
+     * 停止游戏循环并释放音频资源，可重复调用。
+     */
+    public final void shutdownGame() {
+        if (terminated) {
+            return;
+        }
+        terminated = true;
+        stopRenderThread();
+        if (!audioReleased) {
+            audioReleased = true;
+            audioManager.stopGameMusic();
+            audioManager.release();
+        }
+    }
+    // endregion
+
+    // region: 渲染线程
     @SuppressLint("ThreadConstraint")
     private synchronized void startRenderThread() {
-        if (renderThread != null) {
+        if (renderThread != null || terminated) {
             return;
         }
         running = true;
@@ -177,21 +188,18 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
             Thread.currentThread().interrupt();
         }
     }
-    // endregion
 
-    // region: SurfaceView子线程具体运行逻辑
     @Override
-    public void run() {
+    public final void run() {
         Log.d(TAG, "游戏循环启动");
         int frameCount = 0;
         while (running) {
             long frameStart = SystemClock.uptimeMillis();
-
             try {
                 applyPendingTouch();
                 game.update();
+                onFrameUpdated(game);
                 drawFrame();
-                notifyGameOverIfNeeded();
                 frameCount++;
                 if (frameCount == 1) {
                     Log.d(TAG, "首帧绘制完成, surface=" + getWidth() + "x" + getHeight());
@@ -216,9 +224,6 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
         Log.d(TAG, "游戏循环结束, frames=" + frameCount);
     }
 
-    /**
-     * 应用暂存的HeroAircraft位置变动，统一在帧开头执行
-     */
     private void applyPendingTouch() {
         if (!touchPending) {
             return;
@@ -226,13 +231,14 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
         game.getHeroAircraft().moveTo(touchTargetX, touchTargetY);
         touchPending = false;
     }
+    // endregion
 
-    /* 页面绘制逻辑 */
+    // region: 通用绘制
     private void drawFrame() {
         SurfaceHolder holder = getHolder();
         Canvas canvas = null;
         try {
-            canvas = holder.lockCanvas(); // 获取并锁定 canvas缓冲区
+            canvas = holder.lockCanvas();
             if (canvas == null) {
                 if (!canvasStateLogged) {
                     Log.w(TAG, "lockCanvas 返回 null");
@@ -247,11 +253,9 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
 
             float scaleX = getWidth() / (float) GameConfig.WORLD_WIDTH;
             float scaleY = getHeight() / (float) GameConfig.WORLD_HEIGHT;
-            int saveCount = canvas.save(); // 保存 canvas 状态，并在绘制结束后恢复，避免缩放不断累加
+            int saveCount = canvas.save();
             try {
-                // 将游戏虚拟坐标转换为设备真实坐标
                 canvas.scale(scaleX, scaleY, 0, 0);
-
                 drawBackground(canvas);
                 drawObjects(canvas, game.getEnemyBullets());
                 drawObjects(canvas, game.getHeroBullets());
@@ -259,10 +263,8 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
                 drawObjects(canvas, game.getProps());
                 drawObject(canvas, game.getHeroAircraft());
 
-                drawHud(canvas);
-                if (game.isGameOver()) {
-                    drawGameOver(canvas);
-                }
+                drawHud(canvas, game);
+                drawOverlay(canvas, game);
             } finally {
                 canvas.restoreToCount(saveCount);
             }
@@ -300,12 +302,10 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
             Log.e(TAG, "获取对象图片异常: " + object.getClass().getName(), exception);
             return;
         }
-
         if (bitmap == null) {
             Log.w(TAG, "对象图片为空: " + object.getClass().getName());
             return;
         }
-
         canvas.drawBitmap(
                 bitmap,
                 object.getLocationX() - bitmap.getWidth() / 2f,
@@ -313,71 +313,20 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
                 bitmapPaint
         );
     }
-
-    private void drawHud(Canvas canvas) {
-        canvas.drawText("SCORE: " + game.getScoreValue(), 10, 25, textPaint);
-        canvas.drawText("LIFE: " + game.getHeroHp(), 10, 50, textPaint);
-    }
-
-    private void drawGameOver(Canvas canvas) {
-        canvas.drawRect(0, 0, GameConfig.WORLD_WIDTH, GameConfig.WORLD_HEIGHT, overlayPaint);
-        textPaint.setTextSize(48);
-        textPaint.setTextAlign(Paint.Align.CENTER);
-        canvas.drawText(
-                "GAME OVER",
-                GameConfig.WORLD_WIDTH / 2f,
-                GameConfig.WORLD_HEIGHT / 2f,
-                textPaint
-        );
-        textPaint.setTextSize(22);
-        canvas.drawText(
-                "SCORE: " + game.getScoreValue(),
-                GameConfig.WORLD_WIDTH / 2f,
-                GameConfig.WORLD_HEIGHT / 2f + 45,
-                textPaint
-        );
-        textPaint.setTextAlign(Paint.Align.LEFT);
-        textPaint.setTextSize(22);
-    }
-
-    /* 游戏结束逻辑 */
-    public void setOnGameOverListener(OnGameOverListener listener) {
-        this.onGameOverListener = listener;
-    }
-
-    private void notifyGameOverIfNeeded() {
-        if (gameOverNotified || !game.isGameOver()) {
-            return;
-        }
-        gameOverNotified = true;
-        OnGameOverListener listener = onGameOverListener;
-        if (listener == null) {
-            return;
-        }
-        int score = game.getScoreValue();
-        post(() -> {
-            audioManager.playGameOver();
-            listener.onGameOver(score);
-        });
-    }
     // endregion
 
-    // region: 触摸输入处理相关逻辑
+    // region: 触摸输入
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         switch (event.getActionMasked()) {
-            // 按下后与移动事件使用同一套坐标更新逻辑
             case MotionEvent.ACTION_DOWN:
                 Log.d(TAG, "触摸按下: " + event.getX() + "," + event.getY());
-            // 触发移动事件时不直接修改HeroAircraft位置，而是先暂存目标位置再统一在帧开头修改。
-            // 确保HeroAircraft的坐标更新与其他对象一起在SurfaceView子线程中进行。
             case MotionEvent.ACTION_MOVE:
                 int width = getWidth();
                 int height = getHeight();
                 if (width <= 0 || height <= 0) {
                     return false;
                 }
-                // 将触摸真实坐标转换为游戏虚拟坐标
                 touchTargetX = (int) (event.getX() / width * GameConfig.WORLD_WIDTH);
                 touchTargetY = (int) (event.getY() / height * GameConfig.WORLD_HEIGHT);
                 touchPending = true;
@@ -396,5 +345,31 @@ public class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Run
         return true;
     }
     // endregion
-}
 
+    // region: 钩子函数
+    /**
+     * 每帧 game.update() 完成后执行，单机在此通知结算，联机在此上报分数和阵亡。
+     */
+    protected abstract void onFrameUpdated(Game game);
+
+    protected abstract void drawHud(Canvas canvas, Game game);
+
+    /**
+     * 默认没有额外覆盖层，单机子类可绘制 GAME OVER 遮罩。
+     */
+    protected void drawOverlay(Canvas canvas, Game game) {
+    }
+    // endregion
+
+    // region: 提供给子类的辅助函数
+    protected final Game getGame() {
+        return game;
+    }
+
+    protected final void playGameOverSound() {
+        if (!audioReleased) {
+            audioManager.playGameOver();
+        }
+    }
+    // endregion
+}

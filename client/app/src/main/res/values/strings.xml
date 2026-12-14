@@ -68,7 +68,7 @@
     <string name="online_self_score_format">我：%1$d</string>
     <string name="online_opponent_score_format">%1$s：%2$d</string>
     <string name="online_opponent_dead_suffix">%1$s（已阵亡）</string>
-    <string name="online_battle_placeholder">战斗区域将在步骤 8 接入</string>
+    <string name="online_battle_placeholder">等待战斗开始…</string>
     <string name="online_local_dead_waiting">你已阵亡，等待对手完成对局</string>
     <string name="online_match_finished">对局已结束</string>
     <string name="online_result_win">胜利</string>
@@ -76,6 +76,10 @@
     <string name="online_result_draw">平局</string>
     <string name="online_result_format">本机 %1$d 分  /  对手 %2$d 分</string>
     <string name="online_lobby_tip">请确保设备与服务端处于可互通的网络中；模拟器连接宿主机使用 10.0.2.2。</string>
+    <string name="online_exit_confirm_title">退出联机对战</string>
+    <string name="online_exit_confirm_message">当前对局尚未结束，退出将按认输处理。确定退出吗？</string>
+    <string name="online_exit_continue">继续战斗</string>
+    <string name="online_exit_confirm">退出对局</string>
 
     <!-- 游戏结束页 -->
     <string name="game_over_title">GAME OVER</string>

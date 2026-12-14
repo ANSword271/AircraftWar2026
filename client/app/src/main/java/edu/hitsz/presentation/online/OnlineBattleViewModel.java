@@ -14,7 +14,7 @@ import edu.hitsz.presentation.Event;
  * 联机大厅与对战页面的状态协调器。
  * 网络回调线程只更新不可变状态并投递 LiveData，不直接操作页面控件。
  */
-public final class OnlineBattleViewModel extends ViewModel {
+public final class OnlineBattleViewModel extends ViewModel implements OnlineGameEventSink {
 
     private final OnlineBattleConnection connection;
     private final MutableLiveData<OnlineBattleUiState> uiState;

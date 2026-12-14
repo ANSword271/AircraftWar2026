@@ -268,15 +268,22 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/text_online_battle_placeholder"
+            <FrameLayout
+                android:id="@+id/container_online_game_surface"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/online_battle_placeholder"
-                android:textColor="@color/text_muted"
-                android:textSize="16sp" />
+                android:background="@android:color/black">
+
+                <TextView
+                    android:id="@+id/text_online_battle_placeholder"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:text="@string/online_battle_placeholder"
+                    android:textColor="@color/text_muted"
+                    android:textSize="16sp" />
+            </FrameLayout>
         </LinearLayout>
 
         <LinearLayout

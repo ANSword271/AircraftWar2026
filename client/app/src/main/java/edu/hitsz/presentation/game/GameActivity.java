@@ -12,7 +12,6 @@ import androidx.activity.ComponentActivity;
 
 import edu.hitsz.R;
 import edu.hitsz.application.ImageManager;
-import edu.hitsz.application.game.BaseGame;
 import edu.hitsz.application.game.Game;
 import edu.hitsz.application.game.GameDifficulty;
 import edu.hitsz.application.game.GameFactory;
@@ -56,9 +55,9 @@ GameActivity extends ComponentActivity {
 
         ImageManager.initialize(this);
         Game game = GameFactory.create(difficulty);
-        BaseGame baseGame = new BaseGame(this, game);
-        baseGame.setOnGameOverListener(this::openGameOver);
-        setContentView(baseGame);
+        SinglePlayerGameView gameView = new SinglePlayerGameView(this, game);
+        gameView.setOnGameOverListener(this::openGameOver);
+        setContentView(gameView);
         hideSystemBars();
     }
 

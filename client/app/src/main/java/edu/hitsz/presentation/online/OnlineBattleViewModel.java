@@ -4,11 +4,16 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import edu.hitsz.application.game.GameDifficulty;
-import edu.hitsz.network.BattleMessages;
-import edu.hitsz.network.BattleSocketClient;
-import edu.hitsz.network.OnlineBattleConnection;
-import edu.hitsz.presentation.Event;
+import java.util.ArrayList;
+import java.util.List;
+
+import edu.hitsz.domain.gameplay.GameDifficulty;
+import edu.hitsz.domain.online.OnlineBattleResult;
+import edu.hitsz.domain.online.PlayerResult;
+import edu.hitsz.infrastructure.network.protocol.BattleMessages;
+import edu.hitsz.infrastructure.network.BattleSocketClient;
+import edu.hitsz.infrastructure.network.OnlineBattleConnection;
+import edu.hitsz.presentation.common.Event;
 
 /**
  * 联机大厅与对战页面的状态协调器。
@@ -234,7 +239,21 @@ public final class OnlineBattleViewModel extends ViewModel implements OnlineGame
             if (state.getStatus() == OnlineBattleUiState.Status.FINISHED) {
                 return;
             }
-            OnlineBattleResult result = new OnlineBattleResult(message);
+            List<PlayerResult> players = new ArrayList<>();
+            // 将 infrastructe 层的 BattleMessages 对象转换为 domain 层的
+            // PlayerResult 和 OnlineBattleResult对象，避免 domain 层和网络协议的耦合
+            for (BattleMessages.PlayerResult player : message.players()) {
+                players.add(new PlayerResult(
+                        player.playerId(),
+                        player.name(),
+                        player.score()
+                ));
+            }
+            OnlineBattleResult result = new OnlineBattleResult(
+                    message.reason(),
+                    message.winnerId(),
+                    players
+            );
             publish(state.toBuilder()
                     .status(OnlineBattleUiState.Status.FINISHED)
                     .opponentScore(findOpponentScore(result, state.getPlayerId()))
@@ -269,7 +288,7 @@ public final class OnlineBattleViewModel extends ViewModel implements OnlineGame
 
     // region: 辅助方法
     private int findOwnScore(OnlineBattleResult result, String playerId) {
-        for (BattleMessages.PlayerResult player : result.getPlayers()) {
+        for (PlayerResult player : result.getPlayers()) {
             if (player.playerId().equals(playerId)) {
                 return player.score();
             }
@@ -278,7 +297,7 @@ public final class OnlineBattleViewModel extends ViewModel implements OnlineGame
     }
 
     private int findOpponentScore(OnlineBattleResult result, String playerId) {
-        for (BattleMessages.PlayerResult player : result.getPlayers()) {
+        for (PlayerResult player : result.getPlayers()) {
             if (!player.playerId().equals(playerId)) {
                 return player.score();
             }

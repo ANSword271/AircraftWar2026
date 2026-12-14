@@ -1,6 +1,7 @@
 package edu.hitsz.presentation.online;
 
-import edu.hitsz.application.game.GameDifficulty;
+import edu.hitsz.domain.gameplay.GameDifficulty;
+import edu.hitsz.domain.online.OnlineBattleResult;
 
 /**
  * 双人联机中使用的不可变 UI 状态。

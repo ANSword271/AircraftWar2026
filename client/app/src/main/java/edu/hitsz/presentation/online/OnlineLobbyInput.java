@@ -1,6 +1,6 @@
 package edu.hitsz.presentation.online;
 
-import edu.hitsz.application.game.GameDifficulty;
+import edu.hitsz.domain.gameplay.GameDifficulty;
 
 /**
  * 联网大厅经过校验的输入参数。

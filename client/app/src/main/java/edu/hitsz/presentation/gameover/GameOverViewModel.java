@@ -4,7 +4,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import edu.hitsz.presentation.Event;
+import edu.hitsz.presentation.common.Event;
 
 /**
  * 游戏结束页的导航控制器。

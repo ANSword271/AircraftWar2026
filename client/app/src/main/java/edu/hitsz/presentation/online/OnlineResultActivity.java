@@ -12,8 +12,9 @@ import android.widget.Toast;
 import androidx.activity.ComponentActivity;
 
 import edu.hitsz.R;
-import edu.hitsz.application.game.GameDifficulty;
-import edu.hitsz.network.BattleMessages;
+import edu.hitsz.domain.gameplay.GameDifficulty;
+import edu.hitsz.domain.online.OnlineBattleResult;
+import edu.hitsz.domain.online.PlayerResult;
 import edu.hitsz.presentation.home.HomeActivity;
 
 /**
@@ -51,7 +52,7 @@ public class OnlineResultActivity extends ComponentActivity {
         int playerScore = state.getOwnScore();
         int opponentScore = state.getOpponentScore();
         // 以服务端传递的最后结果信息为准
-        for (BattleMessages.PlayerResult player : result.getPlayers()) {
+        for (PlayerResult player : result.getPlayers()) {
             if (player.playerId().equals(state.getPlayerId())) {
                 playerName = player.name();
                 playerScore = player.score();

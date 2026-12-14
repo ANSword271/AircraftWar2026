@@ -11,10 +11,9 @@ import android.widget.Toast;
 import androidx.activity.ComponentActivity;
 
 import edu.hitsz.R;
-import edu.hitsz.application.ImageManager;
-import edu.hitsz.application.game.Game;
-import edu.hitsz.application.game.GameDifficulty;
-import edu.hitsz.application.game.GameFactory;
+import edu.hitsz.domain.gameplay.Game;
+import edu.hitsz.domain.gameplay.GameDifficulty;
+import edu.hitsz.domain.gameplay.GameFactory;
 import edu.hitsz.presentation.gameover.GameOverActivity;
 
 /**
@@ -53,7 +52,6 @@ GameActivity extends ComponentActivity {
             return;
         }
 
-        ImageManager.initialize(this);
         Game game = GameFactory.create(difficulty);
         SinglePlayerGameView gameView = new SinglePlayerGameView(this, game);
         gameView.setOnGameOverListener(this::openGameOver);

@@ -3,10 +3,9 @@ package edu.hitsz.presentation.game;
 import android.content.Context;
 import android.graphics.Canvas;
 
-import edu.hitsz.application.GameConfig;
-import edu.hitsz.application.game.Game;
-import edu.hitsz.application.game.GameSurfaceView;
-import edu.hitsz.application.game.NormalGame;
+import edu.hitsz.domain.gameplay.GameConfig;
+import edu.hitsz.domain.gameplay.Game;
+import edu.hitsz.domain.gameplay.NormalGame;
 
 /**
  * 单人模式 SurfaceView，实现单机 HUD、阵亡通知和 GAME OVER 遮罩。

@@ -14,16 +14,16 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import edu.hitsz.aircraft.HeroAircraft;
-import edu.hitsz.aircraft.enemy.MobEnemy;
-import edu.hitsz.application.GameConfig;
-import edu.hitsz.application.ImageManager;
-import edu.hitsz.application.ImageType;
-import edu.hitsz.application.game.NormalGame;
-import edu.hitsz.prop.PropBomb;
-import edu.hitsz.prop.PropBlood;
-import edu.hitsz.application.game.GameEventListener;
-import edu.hitsz.bullet.HeroBullet;
+import edu.hitsz.domain.gameplay.entity.HeroAircraft;
+import edu.hitsz.domain.gameplay.entity.enemy.MobEnemy;
+import edu.hitsz.domain.gameplay.GameConfig;
+import edu.hitsz.infrastructure.graphics.ImageManager;
+import edu.hitsz.infrastructure.graphics.ImageType;
+import edu.hitsz.domain.gameplay.NormalGame;
+import edu.hitsz.domain.gameplay.entity.prop.PropBomb;
+import edu.hitsz.domain.gameplay.entity.prop.PropBlood;
+import edu.hitsz.domain.gameplay.GameEventListener;
+import edu.hitsz.domain.gameplay.entity.bullet.HeroBullet;
 
 /**
  * 第四步游戏逻辑测试。

@@ -23,7 +23,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import edu.hitsz.application.game.GameDifficulty;
+import edu.hitsz.domain.gameplay.GameDifficulty;
 import edu.hitsz.presentation.game.GameActivity;
 import edu.hitsz.presentation.gameover.GameOverActivity;
 

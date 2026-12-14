@@ -13,8 +13,8 @@ import androidx.lifecycle.ViewModelProvider;
 import edu.hitsz.presentation.game.GameActivity;
 import edu.hitsz.presentation.online.OnlineLobbyActivity;
 import edu.hitsz.R;
-import edu.hitsz.music.GameAudioManager;
-import edu.hitsz.application.game.GameDifficulty;
+import edu.hitsz.infrastructure.audio.GameAudioManager;
+import edu.hitsz.domain.gameplay.GameDifficulty;
 
 /**
  * 首页菜单控制器。

@@ -13,8 +13,8 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import edu.hitsz.application.ImageType;
-import edu.hitsz.application.ImageManager;
+import edu.hitsz.infrastructure.graphics.ImageType;
+import edu.hitsz.infrastructure.graphics.ImageManager;
 
 /**
  * 设备端 Instrumented 测试。

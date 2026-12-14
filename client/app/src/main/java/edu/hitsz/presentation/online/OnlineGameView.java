@@ -13,9 +13,9 @@ import android.text.TextPaint;
 import android.text.TextUtils;
 
 import edu.hitsz.R;
-import edu.hitsz.application.GameConfig;
-import edu.hitsz.application.game.Game;
-import edu.hitsz.application.game.GameSurfaceView;
+import edu.hitsz.domain.gameplay.GameConfig;
+import edu.hitsz.domain.gameplay.Game;
+import edu.hitsz.presentation.game.GameSurfaceView;
 
 /**
  * 联机战斗 SurfaceView，负责全屏战场上的悬浮 HUD 和联机进度上报。

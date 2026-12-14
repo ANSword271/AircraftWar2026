@@ -26,10 +26,9 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.lifecycle.ViewModelProvider;
 
 import edu.hitsz.R;
-import edu.hitsz.application.ImageManager;
-import edu.hitsz.application.game.Game;
-import edu.hitsz.application.game.GameDifficulty;
-import edu.hitsz.application.game.GameFactory;
+import edu.hitsz.domain.gameplay.Game;
+import edu.hitsz.domain.gameplay.GameDifficulty;
+import edu.hitsz.domain.gameplay.GameFactory;
 
 /**
  * 联网大厅与联机战斗状态宿主。
@@ -109,7 +108,6 @@ public class OnlineLobbyActivity extends ComponentActivity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setDecorFitsSystemWindows(false);
         setContentView(R.layout.activity_online_lobby);
-        ImageManager.initialize(this);
 
         restoreCountdownState(savedInstanceState);
         bindViews();

@@ -1,6 +1,6 @@
 package edu.hitsz.presentation.home;
 
-import edu.hitsz.application.game.GameDifficulty;
+import edu.hitsz.domain.gameplay.GameDifficulty;
 
 /**
  * 主页产生的导航动作。

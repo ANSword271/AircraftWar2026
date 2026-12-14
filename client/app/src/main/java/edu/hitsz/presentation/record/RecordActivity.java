@@ -17,9 +17,9 @@ import java.util.List;
 
 import edu.hitsz.presentation.home.HomeActivity;
 import edu.hitsz.R;
-import edu.hitsz.record.Record;
-import edu.hitsz.record.RecordDao;
-import edu.hitsz.record.RecordDaoImpl;
+import edu.hitsz.domain.record.Record;
+import edu.hitsz.domain.record.RecordDao;
+import edu.hitsz.infrastructure.persistence.RecordDaoImpl;
 
 /**
  * 排行榜主界面 Activity (遵循 MVVM 架构)

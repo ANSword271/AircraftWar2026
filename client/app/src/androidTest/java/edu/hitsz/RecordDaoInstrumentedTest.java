@@ -11,9 +11,9 @@ import org.junit.runner.RunWith;
 
 import java.util.List;
 
-import edu.hitsz.record.Record;
-import edu.hitsz.record.RecordDao;
-import edu.hitsz.record.RecordDaoImpl;
+import edu.hitsz.domain.record.Record;
+import edu.hitsz.domain.record.RecordDao;
+import edu.hitsz.infrastructure.persistence.RecordDaoImpl;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;

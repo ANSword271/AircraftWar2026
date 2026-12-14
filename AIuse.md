@@ -28,12 +28,14 @@
 
 - 2026-12-11：给出将字符串消息解析为json对象以及从json对象从获取字段信息的最小示例
 
-- 2026-12-11：==与AI讨论确定：`ClientSession`类中的`writeloop`写入任务由自身管理的线程执行，而`readloop`读取任务由`BattleServer`类中创建线程池执行。==因为后者的调用时机在`BattleServer`类的`acceptLoop`方法中确定，若由`ClientSession`类管理的线程执行会导致读取线程的创建销毁和运行分散在两个类中。
+- 2026-12-11：与AI讨论确定：`ClientSession`类中的`writeloop`写入任务由自身管理的线程执行，而`readloop`读取任务由`BattleServer`类中创建线程池执行。因为后者的调用时机在`BattleServer`类的`acceptLoop`方法中确定，若由`ClientSession`类管理的线程执行会导致读取线程的创建销毁和运行分散在两个类中。
 
 - 2026-12-11：==原本`BattleServer`类中的`started`和`running`以及`ClientSession`中的`closed`等状态标志变量均采用`boolean`类型，经AI审阅后改为`AtomicBoolean`类型，以确保线程安全==。
 
 - 2026-12-12：与AI讨论确定客户端UI整个生命周期中的状态演变流程
 
-- 2026-12-12：==经AI审阅后，将`OnlineBattleUiState`对象设置为不可变对象==，以确保`OnlineBattleUiState`对象通过 `LiveData` 发布给 UI 线程后，各个观察线程读取到同一份状态快照；同时==使用内部`Builder`类创建对象==，以保证传入属性参数时的清晰语义，同时提供创建部分参数被修改的新对象的简明创建方法。
+- 2026-12-12：经AI审阅后，将`OnlineBattleUiState`对象设置为不可变对象，以确保`OnlineBattleUiState`对象通过 `LiveData` 发布给 UI 线程后，各个观察线程读取到同一份状态快照；同时使用内部`Builder`类创建对象，以保证传入属性参数时的清晰语义，同时提供创建部分参数被修改的新对象的简明创建方法。
 
 - 2026-12-14：原本打算==在两个Activity中分别实现联机大厅和联机战斗界面==，但是AI==警告这样做会导致两个Activity需要共享一个socket对象，进行共享管理socket的`OnlineBattleViewModel`对象，但不同Acticity默认不能共享同一个ViewModel对象==。因此转为在同一Activity实现，通过改变两个界面的可见性实现切换。
+
+- 2026-12-14：与AI讨论确定目录层级重构方案。

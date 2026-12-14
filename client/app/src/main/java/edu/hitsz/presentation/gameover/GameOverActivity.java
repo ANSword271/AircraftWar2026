@@ -14,13 +14,13 @@ import androidx.lifecycle.ViewModelProvider;
 
 import edu.hitsz.presentation.game.GameActivity;
 import edu.hitsz.R;
-import edu.hitsz.application.game.GameDifficulty;
-import edu.hitsz.music.GameAudioManager;
+import edu.hitsz.domain.gameplay.GameDifficulty;
+import edu.hitsz.infrastructure.audio.GameAudioManager;
 import edu.hitsz.presentation.home.HomeActivity;
 import edu.hitsz.presentation.record.RecordActivity;
-import edu.hitsz.record.Record;
-import edu.hitsz.record.RecordDao;
-import edu.hitsz.record.RecordDaoImpl;
+import edu.hitsz.domain.record.Record;
+import edu.hitsz.domain.record.RecordDao;
+import edu.hitsz.infrastructure.persistence.RecordDaoImpl;
 
 /**
  * 单人游戏结束后的结算页面。

@@ -10,12 +10,13 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import edu.hitsz.application.game.GameDifficulty;
-import edu.hitsz.network.BattleMessageType;
-import edu.hitsz.network.BattleMessages;
-import edu.hitsz.network.BattleProtocolCodec;
-import edu.hitsz.network.OnlineBattleConnection;
-import edu.hitsz.presentation.Event;
+import edu.hitsz.domain.gameplay.GameDifficulty;
+import edu.hitsz.domain.online.OnlineBattleResult;
+import edu.hitsz.infrastructure.network.protocol.BattleMessageType;
+import edu.hitsz.infrastructure.network.protocol.BattleMessages;
+import edu.hitsz.infrastructure.network.protocol.BattleProtocolCodec;
+import edu.hitsz.infrastructure.network.OnlineBattleConnection;
+import edu.hitsz.presentation.common.Event;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;

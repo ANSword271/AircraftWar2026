@@ -4,8 +4,8 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import edu.hitsz.application.game.GameDifficulty;
-import edu.hitsz.presentation.Event;
+import edu.hitsz.domain.gameplay.GameDifficulty;
+import edu.hitsz.presentation.common.Event;
 
 /**
  * 主页状态与导航控制器。

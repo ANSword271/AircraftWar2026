@@ -11,7 +11,7 @@ import android.widget.TextView;
 import java.util.List;
 
 import edu.hitsz.R;
-import edu.hitsz.record.Record;
+import edu.hitsz.domain.record.Record;
 
 /**
  * 自定义排行榜 BaseAdapter

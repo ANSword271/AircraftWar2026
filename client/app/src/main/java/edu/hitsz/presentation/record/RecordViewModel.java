@@ -6,9 +6,9 @@ import androidx.lifecycle.ViewModel;
 
 import java.util.List;
 
-import edu.hitsz.presentation.Event;
-import edu.hitsz.record.Record;
-import edu.hitsz.record.RecordDao;
+import edu.hitsz.presentation.common.Event;
+import edu.hitsz.domain.record.Record;
+import edu.hitsz.domain.record.RecordDao;
 
 /**
  * 排行榜界面的 ViewModel

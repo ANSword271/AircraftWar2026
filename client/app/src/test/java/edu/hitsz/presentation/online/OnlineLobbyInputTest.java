@@ -2,7 +2,7 @@ package edu.hitsz.presentation.online;
 
 import org.junit.Test;
 
-import edu.hitsz.application.game.GameDifficulty;
+import edu.hitsz.domain.gameplay.GameDifficulty;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;

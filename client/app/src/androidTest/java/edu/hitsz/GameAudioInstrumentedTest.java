@@ -16,7 +16,7 @@ import org.junit.runner.RunWith;
 
 import java.io.IOException;
 
-import edu.hitsz.music.GameAudioManager;
+import edu.hitsz.infrastructure.audio.GameAudioManager;
 
 /**
  * 音频资源与音频管理器基础测试。

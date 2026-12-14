@@ -24,6 +24,7 @@ import org.junit.runner.RunWith;
 import edu.hitsz.application.game.GameDifficulty;
 import edu.hitsz.presentation.game.GameActivity;
 import edu.hitsz.presentation.home.HomeActivity;
+import edu.hitsz.presentation.online.OnlineLobbyActivity;
 
 /**
  * 验证主页难度入口通过 ViewModel 导航到游戏页面。
@@ -33,6 +34,7 @@ public class HomeNavigationInstrumentedTest {
 
     private Instrumentation instrumentation;
     private ActivityMonitor gameMonitor;
+    private ActivityMonitor onlineMonitor;
 
     @Before
     public void setUp() {
@@ -42,14 +44,24 @@ public class HomeNavigationInstrumentedTest {
                 null,
                 false
         );
+        onlineMonitor = instrumentation.addMonitor(
+                OnlineLobbyActivity.class.getName(),
+                null,
+                false
+        );
     }
 
     @After
     public void tearDown() {
         instrumentation.removeMonitor(gameMonitor);
-        Activity lastActivity = gameMonitor.getLastActivity();
-        if (lastActivity != null) {
-            lastActivity.finish();
+        instrumentation.removeMonitor(onlineMonitor);
+        Activity gameActivity = gameMonitor.getLastActivity();
+        if (gameActivity != null) {
+            gameActivity.finish();
+        }
+        Activity onlineActivity = onlineMonitor.getLastActivity();
+        if (onlineActivity != null) {
+            onlineActivity.finish();
         }
     }
 
@@ -69,9 +81,15 @@ public class HomeNavigationInstrumentedTest {
     }
 
     @Test
-    public void onlineButton_showsPlaceholderWithoutLeavingPage() {
+    public void onlineButton_opensLobbyActivity() {
         try (ActivityScenario<HomeActivity> ignored = ActivityScenario.launch(HomeActivity.class)) {
             onView(withId(R.id.button_two_player)).perform(click());
+
+            Activity onlineActivity = onlineMonitor.waitForActivityWithTimeout(5000);
+            assertNotNull(onlineActivity);
+            onView(withId(R.id.lobby_scroll)).check(matches(isDisplayed()));
+            onlineActivity.finish();
+            instrumentation.waitForIdleSync();
             onView(withId(R.id.button_two_player)).check(matches(isDisplayed()));
         }
     }

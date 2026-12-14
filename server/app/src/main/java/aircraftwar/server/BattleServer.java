@@ -8,6 +8,7 @@ import aircraftwar.server.protocol.MessageType;
 import aircraftwar.server.protocol.ProtocolMessages;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -79,7 +80,7 @@ public final class BattleServer implements ClientMessageHandler, AutoCloseable {
         ServerSocket socket = new ServerSocket();
         socket.setReuseAddress(true); // 允许服务器重启后尽快重新绑定原来的端口
         try {
-            socket.bind(new InetSocketAddress(requestedPort));
+            socket.bind(new InetSocketAddress(InetAddress.getByName("0.0.0.0"), requestedPort));
         } catch (IOException exception) {
             socket.close();
             started.set(false);
@@ -99,7 +100,7 @@ public final class BattleServer implements ClientMessageHandler, AutoCloseable {
         acceptThread.setDaemon(true);
         acceptThread.start();
 
-        LOGGER.info(() -> "对战时服务端已启动，监听端口 " + getPort());
+        LOGGER.info(() -> "对战时服务端已启动，监听地址 0.0.0.0:" + getPort());
     }
 
     @Override

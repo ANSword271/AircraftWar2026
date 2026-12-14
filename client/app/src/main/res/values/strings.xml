@@ -41,7 +41,42 @@
     <string name="battle_tip_title">作战提示</string>
     <string name="battle_tip_content">拖动战机躲避弹幕，持续击落敌机可获得更高分数</string>
     <string name="difficulty_invalid">无法识别所选难度</string>
-    <string name="online_lobby_placeholder">联网大厅将在后续接入</string>
+    <!-- 联网大厅与对战 -->
+    <string name="online_lobby_eyebrow">AIRCRAFT WAR  /  ONLINE BATTLE</string>
+    <string name="online_lobby_title">联网对战大厅</string>
+    <string name="online_lobby_subtitle">连接服务器，匹配同难度对手</string>
+    <string name="online_player_name_label">玩家昵称</string>
+    <string name="online_player_name_hint">请输入 1～16 个字符</string>
+    <string name="online_server_host_label">服务器地址</string>
+    <string name="online_server_host_hint">模拟器默认 10.0.2.2</string>
+    <string name="online_server_port_label">端口</string>
+    <string name="online_server_port_hint">8888</string>
+    <string name="online_difficulty_label">对战难度</string>
+    <string name="online_difficulty_easy">简单</string>
+    <string name="online_difficulty_normal">正常</string>
+    <string name="online_difficulty_hard">困难</string>
+    <string name="online_connect">连接并开始匹配</string>
+    <string name="online_cancel_connect">取消连接</string>
+    <string name="online_back_home">返回首页</string>
+    <string name="online_status_ready">填写服务器信息后开始匹配</string>
+    <string name="online_status_connecting">正在连接服务器…</string>
+    <string name="online_status_waiting">已连接，正在等待同难度对手…</string>
+    <string name="online_status_error_format">连接异常：%1$s</string>
+    <string name="online_local_network_permission_required">需要允许本地网络权限才能连接对战服务器</string>
+    <string name="online_countdown_title">对战即将开始</string>
+    <string name="online_countdown_value">%1$d</string>
+    <string name="online_self_score_format">我：%1$d</string>
+    <string name="online_opponent_score_format">%1$s：%2$d</string>
+    <string name="online_opponent_dead_suffix">%1$s（已阵亡）</string>
+    <string name="online_battle_placeholder">战斗区域将在步骤 8 接入</string>
+    <string name="online_local_dead_waiting">你已阵亡，等待对手完成对局</string>
+    <string name="online_match_finished">对局已结束</string>
+    <string name="online_result_win">胜利</string>
+    <string name="online_result_lose">惜败</string>
+    <string name="online_result_draw">平局</string>
+    <string name="online_result_format">本机 %1$d 分  /  对手 %2$d 分</string>
+    <string name="online_lobby_tip">请确保设备与服务端处于可互通的网络中；模拟器连接宿主机使用 10.0.2.2。</string>
+
     <!-- 游戏结束页 -->
     <string name="game_over_title">GAME OVER</string>
     <string name="game_over_subtitle">本局作战结束</string>

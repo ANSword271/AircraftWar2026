@@ -13,6 +13,21 @@ tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {
 
 application {
     mainClass = "aircraftwar.server.ServerMain"
+    applicationDefaultJvmArgs = listOf(
+        "-Dfile.encoding=UTF-8",
+        "-Dstdout.encoding=UTF-8",
+        "-Dstderr.encoding=UTF-8",
+        "-Djava.net.preferIPv4Stack=true"
+    )
+}
+
+tasks.named<org.gradle.api.tasks.JavaExec>("run") {
+    jvmArgs(
+        "-Dfile.encoding=UTF-8",
+        "-Dstdout.encoding=UTF-8",
+        "-Dstderr.encoding=UTF-8",
+        "-Djava.net.preferIPv4Stack=true"
+    )
 }
 
 dependencies {

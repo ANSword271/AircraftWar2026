@@ -1,16 +1,17 @@
 package edu.hitsz.presentation.home;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.widget.Switch;
-import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import edu.hitsz.presentation.game.GameActivity;
+import edu.hitsz.presentation.online.OnlineLobbyActivity;
 import edu.hitsz.R;
 import edu.hitsz.music.GameAudioManager;
 import edu.hitsz.application.game.GameDifficulty;
@@ -77,11 +78,7 @@ public class HomeActivity extends ComponentActivity {
                     startActivity(GameActivity.createIntent(this, action.getDifficulty()));
                     break;
                 case OPEN_ONLINE_LOBBY:
-                    Toast.makeText(
-                            this,
-                            R.string.online_lobby_placeholder,
-                            Toast.LENGTH_SHORT
-                    ).show();
+                    startActivity(new Intent(this, OnlineLobbyActivity.class));
                     break;
                 default:
                     throw new IllegalStateException("未知导航动作: " + action.getTarget());

@@ -20,4 +20,3 @@
 - 2026-12-12：==经AI审阅后，将`OnlineBattleUiState`对象设置为不可变对象==，以确保`OnlineBattleUiState`对象通过 `LiveData` 发布给 UI 线程后，各个观察线程读取到同一份状态快照；同时==使用内部`Builder`类创建对象==，以保证传入属性参数时的清晰语义，同时提供创建部分参数被修改的新对象的简明创建方法。
 
 - 2026-12-14：原本打算==在两个Activity中分别实现联机大厅和联机战斗界面==，但是AI==警告这样做会导致两个Activity需要共享一个socket对象，进行共享管理socket的`OnlineBattleViewModel`对象，但不同Acticity默认不能共享同一个ViewModel对象==。因此转为在同一Activity实现，通过改变两个界面的可见性实现切换。
-

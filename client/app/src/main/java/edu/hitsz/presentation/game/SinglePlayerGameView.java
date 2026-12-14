@@ -25,7 +25,7 @@ public final class SinglePlayerGameView extends GameSurfaceView {
     }
 
     public SinglePlayerGameView(Context context, Game game) {
-        super(context, game, true);
+        super(context, game);
     }
 
     public void setOnGameOverListener(OnGameOverListener listener) {

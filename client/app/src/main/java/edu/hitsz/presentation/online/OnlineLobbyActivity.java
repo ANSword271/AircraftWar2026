@@ -62,8 +62,6 @@ public class OnlineLobbyActivity extends ComponentActivity {
     private Button connectButton;
     private Button cancelButton;
 
-    private TextView selfScoreText;
-    private TextView opponentScoreText;
     private FrameLayout gameSurfaceContainer;
     private TextView battlePlaceholder;
     private View countdownOverlay;
@@ -140,8 +138,6 @@ public class OnlineLobbyActivity extends ComponentActivity {
         connectButton = findViewById(R.id.button_online_connect);
         cancelButton = findViewById(R.id.button_online_cancel);
 
-        selfScoreText = findViewById(R.id.text_online_self_score);
-        opponentScoreText = findViewById(R.id.text_online_opponent_score);
         gameSurfaceContainer = findViewById(R.id.container_online_game_surface);
         battlePlaceholder = findViewById(R.id.text_online_battle_placeholder);
         countdownOverlay = findViewById(R.id.overlay_online_countdown);
@@ -376,8 +372,6 @@ public class OnlineLobbyActivity extends ComponentActivity {
         if (state == null) {
             return;
         }
-        updateBattleHud(state);
-
         switch (state.getStatus()) {
             case IDLE:
                 showLobby();
@@ -414,11 +408,17 @@ public class OnlineLobbyActivity extends ComponentActivity {
                 showBattle();
                 cancelCountdown();
                 countdownOverlay.setVisibility(View.GONE);
-                showBattleStatus(
-                        R.string.online_local_dead_waiting,
-                        null,
-                        false
-                );
+                if (onlineGameView != null) {
+                    onlineGameView.updateHudState(state);
+                    onlineGameView.showLocalDeadWaiting();
+                    battleStatusOverlay.setVisibility(View.GONE);
+                } else {
+                    showBattleStatus(
+                            R.string.online_local_dead_waiting,
+                            null,
+                            false
+                    );
+                }
                 break;
             case FINISHED:
                 showBattle();
@@ -453,19 +453,19 @@ public class OnlineLobbyActivity extends ComponentActivity {
      * 确保 OnlineGameView 对象已创建
      */
     private void ensureOnlineGameView(OnlineBattleUiState state) {
-        if (onlineGameView != null) {
-            return;
+        if (onlineGameView == null) {
+            Game game = GameFactory.create(state.getDifficulty());
+            onlineGameView = new OnlineGameView(this, game, viewModel);
+            gameSurfaceContainer.addView(
+                    onlineGameView,
+                    new FrameLayout.LayoutParams(
+                            FrameLayout.LayoutParams.MATCH_PARENT,
+                            FrameLayout.LayoutParams.MATCH_PARENT
+                    )
+            );
+            battlePlaceholder.setVisibility(View.GONE);
         }
-        Game game = GameFactory.create(state.getDifficulty());
-        onlineGameView = new OnlineGameView(this, game, viewModel);
-        gameSurfaceContainer.addView(
-                onlineGameView,
-                new FrameLayout.LayoutParams(
-                        FrameLayout.LayoutParams.MATCH_PARENT,
-                        FrameLayout.LayoutParams.MATCH_PARENT
-                )
-        );
-        battlePlaceholder.setVisibility(View.GONE);
+        onlineGameView.updateHudState(state);
     }
 
     private void stopOnlineGameView() {
@@ -476,21 +476,6 @@ public class OnlineLobbyActivity extends ComponentActivity {
         gameSurfaceContainer.removeView(onlineGameView);
         onlineGameView = null;
         battlePlaceholder.setVisibility(View.VISIBLE);
-    }
-
-    private void updateBattleHud(OnlineBattleUiState state) {
-        selfScoreText.setText(getString(R.string.online_self_score_format, state.getOwnScore()));
-        String opponentName = state.getOpponentName() == null
-                ? "对手"
-                : state.getOpponentName();
-        if (state.isOpponentDead()) {
-            opponentName = getString(R.string.online_opponent_dead_suffix, opponentName);
-        }
-        opponentScoreText.setText(getString(
-                R.string.online_opponent_score_format,
-                opponentName,
-                state.getOpponentScore()
-        ));
     }
 
     private void startCountdown(OnlineBattleUiState state) {

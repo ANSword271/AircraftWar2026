@@ -48,10 +48,7 @@ public abstract class GameSurfaceView extends SurfaceView
     private volatile boolean audioReleased;
     private volatile boolean terminated;
 
-    /**
-     * @param surfaceOnTop 单机全屏模式为 true；联机模式为 false，使普通 View 遮罩可覆盖游戏
-     */
-    protected GameSurfaceView(Context context, Game game, boolean surfaceOnTop) {
+    protected GameSurfaceView(Context context, Game game) {
         super(context);
         if (game == null) {
             throw new IllegalArgumentException("游戏模型不能为空");
@@ -63,9 +60,7 @@ public abstract class GameSurfaceView extends SurfaceView
 
         getHolder().addCallback(this); // 注册回调
         getHolder().setFormat(PixelFormat.RGBA_8888); // 设置像素格式
-        if (surfaceOnTop) {
-            setZOrderOnTop(true);
-        }
+        setZOrderOnTop(true);
         setFocusable(true);
         setFocusableInTouchMode(true);
         setBackgroundColor(Color.BLACK);
@@ -354,9 +349,6 @@ public abstract class GameSurfaceView extends SurfaceView
 
     protected abstract void drawHud(Canvas canvas, Game game);
 
-    /**
-     * 默认没有额外覆盖层，单机子类可绘制 GAME OVER 遮罩。
-     */
     protected void drawOverlay(Canvas canvas, Game game) {
     }
     // endregion

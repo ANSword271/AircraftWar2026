@@ -80,6 +80,8 @@
     <string name="online_exit_confirm_message">当前对局尚未结束，退出将按认输处理。确定退出吗？</string>
     <string name="online_exit_continue">继续战斗</string>
     <string name="online_exit_confirm">退出对局</string>
+    <string name="online_hud_you">YOU</string>
+    <string name="online_hud_opponent_dead">已阵亡</string>
 
     <!-- 游戏结束页 -->
     <string name="game_over_title">GAME OVER</string>

@@ -2,6 +2,7 @@ package edu.hitsz.presentation.online;
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -36,20 +37,29 @@ import edu.hitsz.application.game.GameFactory;
  */
 public class OnlineLobbyActivity extends ComponentActivity {
 
-    // Preferences 和 InstanceState 的字段名
+    // Preferences 字段名
     private static final String PREFS_NAME = "online_battle_preferences";
     private static final String PREF_PLAYER_NAME = "player_name";
     private static final String PREF_SERVER_HOST = "server_host";
     private static final String PREF_SERVER_PORT = "server_port";
     private static final String PREF_DIFFICULTY = "difficulty";
+    // InstanceState 字段名
     private static final String STATE_COUNTDOWN_DEADLINE = "countdown_deadline";
+    // 网络权限申请的相关常量
     private static final int REQUEST_LOCAL_NETWORK_PERMISSION = 1001;
     private static final int LOCAL_NETWORK_PERMISSION_MIN_SDK = 37;
     private static final String PERMISSION_ACCESS_LOCAL_NETWORK =
             "android.permission.ACCESS_LOCAL_NETWORK";
+    // Intent 字段名
+    private static final String EXTRA_AUTO_CONNECT = "online.rematch.autoConnect";
+    private static final String EXTRA_REMATCH_HOST = "online.rematch.host";
+    private static final String EXTRA_REMATCH_PORT = "online.rematch.port";
+    private static final String EXTRA_REMATCH_NAME = "online.rematch.name";
+    private static final String EXTRA_REMATCH_DIFFICULTY = "online.rematch.difficulty";
 
     private OnlineBattleViewModel viewModel;
     private OnlineGameView onlineGameView;
+    private boolean resultLaunching;
 
     // UI 组件
     private View lobbyScroll;       // 联机大厅界面
@@ -77,6 +87,21 @@ public class OnlineLobbyActivity extends ComponentActivity {
     private long countdownDeadline;
     private String countdownMatchId;
 
+    public static Intent createRematchIntent(
+            Context context,
+            String serverHost,
+            int serverPort,
+            String playerName,
+            GameDifficulty difficulty
+    ) {
+        return new Intent(context, OnlineLobbyActivity.class)
+                .putExtra(EXTRA_AUTO_CONNECT, true)
+                .putExtra(EXTRA_REMATCH_HOST, serverHost)
+                .putExtra(EXTRA_REMATCH_PORT, serverPort)
+                .putExtra(EXTRA_REMATCH_NAME, playerName)
+                .putExtra(EXTRA_REMATCH_DIFFICULTY, difficulty.name());
+    }
+
     // region: Activity 回调
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -89,11 +114,15 @@ public class OnlineLobbyActivity extends ComponentActivity {
         restoreCountdownState(savedInstanceState);
         bindViews();
         loadPreferences();
+        boolean autoConnect = savedInstanceState == null && applyRematchIntent();
         viewModel = new ViewModelProvider(this).get(OnlineBattleViewModel.class);
         bindActions();
-        viewModel.getUiState().observe(this, this::renderState);
+        observeNavigation();
         renderState(viewModel.getUiState().getValue());
         hideSystemBars();
+        if (autoConnect) {
+            connectToServer();
+        }
     }
 
     @Override
@@ -179,6 +208,31 @@ public class OnlineLobbyActivity extends ComponentActivity {
         }
     }
     // endregion
+
+    /**
+     * 提取 Intent 中可能含有的重新匹配相关信息并存储到属性中
+     * @return 是否由“重新匹配”按钮跳转而来，即是否要自动发起连接
+     */
+    private boolean applyRematchIntent() {
+        Intent intent = getIntent();
+        if (!intent.getBooleanExtra(EXTRA_AUTO_CONNECT, false)) {
+            return false;
+        }
+        String host = intent.getStringExtra(EXTRA_REMATCH_HOST);
+        int port = intent.getIntExtra(EXTRA_REMATCH_PORT, -1);
+        String playerName = intent.getStringExtra(EXTRA_REMATCH_NAME);
+        GameDifficulty rematchDifficulty = GameDifficulty.fromName(
+                intent.getStringExtra(EXTRA_REMATCH_DIFFICULTY)
+        );
+        if (host == null || port < 1 || playerName == null || rematchDifficulty == null) {
+            return false;
+        }
+        serverHostInput.setText(host);
+        serverPortInput.setText(String.valueOf(port));
+        playerNameInput.setText(playerName);
+        selectDifficulty(rematchDifficulty);
+        return true;
+    }
 
     // region: 按键事件
     private void bindActions() {
@@ -364,6 +418,19 @@ public class OnlineLobbyActivity extends ComponentActivity {
     // endregion
     // endregion
 
+    private void observeNavigation() {
+        viewModel.getUiState().observe(this, this::renderState);
+        viewModel.getFinishedEvent().observe(this, event -> {
+            if (event.getContentIfNotHandled() == null) {
+                return;
+            }
+            OnlineBattleUiState state = viewModel.getUiState().getValue();
+            if (state != null && state.getStatus() == OnlineBattleUiState.Status.FINISHED) {
+                openOnlineResult(state);
+            }
+        });
+    }
+
     // region: UI 状态变化响应
     /**
      * 响应 UI 状态变化
@@ -421,11 +488,9 @@ public class OnlineLobbyActivity extends ComponentActivity {
                 }
                 break;
             case FINISHED:
-                showBattle();
                 cancelCountdown();
                 stopOnlineGameView();
-                countdownOverlay.setVisibility(View.GONE);
-                showFinishedState(state);
+                openOnlineResult(state);
                 break;
             case ERROR:
             case DISCONNECTED:
@@ -510,30 +575,13 @@ public class OnlineLobbyActivity extends ComponentActivity {
         countdownTimer.start();
     }
 
-    private void showFinishedState(OnlineBattleUiState state) {
-        OnlineBattleResult result = state.getResult();
-        String title = getString(R.string.online_match_finished);
-        if (result != null) {
-            switch (result.outcomeFor(state.getPlayerId())) {
-                case WIN:
-                    title = getString(R.string.online_result_win);
-                    break;
-                case LOSE:
-                    title = getString(R.string.online_result_lose);
-                    break;
-                case DRAW:
-                    title = getString(R.string.online_result_draw);
-                    break;
-                default:
-                    break;
-            }
+    private void openOnlineResult(OnlineBattleUiState state) {
+        if (resultLaunching || state.getResult() == null) {
+            return;
         }
-        String scores = getString(
-                R.string.online_result_format,
-                state.getOwnScore(),
-                state.getOpponentScore()
-        );
-        showBattleStatus(title, scores, true);
+        resultLaunching = true;
+        startActivity(OnlineResultActivity.createIntent(this, state, state.getResult()));
+        finish();
     }
 
     private void renderErrorState(OnlineBattleUiState state) {

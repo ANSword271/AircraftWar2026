@@ -70,11 +70,9 @@
     <string name="online_opponent_dead_suffix">%1$s（已阵亡）</string>
     <string name="online_battle_placeholder">等待战斗开始…</string>
     <string name="online_local_dead_waiting">你已阵亡，等待对手完成对局</string>
-    <string name="online_match_finished">对局已结束</string>
     <string name="online_result_win">胜利</string>
     <string name="online_result_lose">惜败</string>
     <string name="online_result_draw">平局</string>
-    <string name="online_result_format">本机 %1$d 分  /  对手 %2$d 分</string>
     <string name="online_lobby_tip">请确保设备与服务端处于可互通的网络中；模拟器连接宿主机使用 10.0.2.2。</string>
     <string name="online_exit_confirm_title">退出联机对战</string>
     <string name="online_exit_confirm_message">当前对局尚未结束，退出将按认输处理。确定退出吗？</string>
@@ -82,6 +80,21 @@
     <string name="online_exit_confirm">退出对局</string>
     <string name="online_hud_you">YOU</string>
     <string name="online_hud_opponent_dead">已阵亡</string>
+    <string name="online_result_eyebrow">AIRCRAFT WAR  /  MATCH RESULT</string>
+    <string name="online_result_title">对战结算</string>
+    <string name="online_result_self_label">本机玩家</string>
+    <string name="online_result_opponent_label">对战玩家</string>
+    <string name="online_result_vs">VS</string>
+    <string name="online_result_rematch">再次匹配</string>
+    <string name="online_result_back_home">返回首页</string>
+    <string name="online_result_no_local_record">联网对战成绩不会写入本地单人排行榜</string>
+    <string name="online_result_reason_both_dead_win">双方均阵亡，你以更高分数获胜</string>
+    <string name="online_result_reason_both_dead_lose">双方均阵亡，本局惜败</string>
+    <string name="online_result_reason_draw">双方均阵亡且最终分数相同</string>
+    <string name="online_result_reason_player_left">对手主动退出，本局判胜</string>
+    <string name="online_result_reason_disconnected">对手连接中断，本局判胜</string>
+    <string name="online_result_reason_finished">本局对战已经结束</string>
+    <string name="online_result_invalid">联网结算数据无效</string>
 
     <!-- 游戏结束页 -->
     <string name="game_over_title">GAME OVER</string>

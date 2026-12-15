@@ -496,8 +496,8 @@
                 android:layout_height="48dp"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_button_secondary"
-                android:text="排行榜  ·  本地 / 云端"
-                android:textColor="@color/accent_cyan"
+                android:text="排行榜"
+                android:textColor="@color/text_primary"
                 android:textSize="15sp" />
 
             <!-- 音频开关 -->

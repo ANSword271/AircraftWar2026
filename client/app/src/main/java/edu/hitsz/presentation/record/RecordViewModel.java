@@ -1,22 +1,22 @@
 package edu.hitsz.presentation.record;
 
+import android.os.Handler;
+import android.os.Looper;
+
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
-
-import android.os.Handler;
-import android.os.Looper;
 
 import java.util.Collections;
 import java.util.List;
 
 import edu.hitsz.domain.gameplay.GameDifficulty;
-import edu.hitsz.infrastructure.network.RankApiClient;
-import okhttp3.Call;
-
-import edu.hitsz.presentation.common.Event;
 import edu.hitsz.domain.record.Record;
 import edu.hitsz.domain.record.RecordDao;
+import edu.hitsz.infrastructure.network.RankApiClient;
+import edu.hitsz.presentation.common.Event;
+
+import okhttp3.Call;
 
 /**
  * 排行榜界面的 ViewModel
@@ -28,6 +28,7 @@ public class RecordViewModel extends ViewModel {
     private final MutableLiveData<Event<String>> messageEvent = new MutableLiveData<>();
 
     private final Handler main = new Handler(Looper.getMainLooper());
+    final MutableLiveData<Boolean> addressError = new MutableLiveData<>(false);
     final MutableLiveData<String> emptyText = new MutableLiveData<>();
     final MutableLiveData<String> uploadStatus = new MutableLiveData<>();
     private Call query;
@@ -37,6 +38,7 @@ public class RecordViewModel extends ViewModel {
 
     // 切换难度或切回本地榜后，已排队的旧回调也不能覆盖新列表。
     private void cancelQuery() {
+        addressError.setValue(false);
         generation++;
         if (query != null) query.cancel();
         query = null;
@@ -53,6 +55,7 @@ public class RecordViewModel extends ViewModel {
         int current = generation;
         query = api.query(difficulty, mode, (rows, error) -> main.post(() -> {
             if (current != generation) return;
+            addressError.setValue(error != null);
             emptyText.setValue(error == null ? "该难度还没有云端成绩" : "加载失败，" + error);
             if (rows != null) recordsLiveData.setValue(rows);
         }));

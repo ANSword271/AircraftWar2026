@@ -2,35 +2,33 @@ package edu.hitsz.presentation.record;
 
 import android.app.AlertDialog;
 import android.content.Context;
-import android.content.pm.PackageManager;
-import android.os.Build;
-import android.widget.EditText;
-
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
-
-import edu.hitsz.domain.gameplay.GameDifficulty;
-import edu.hitsz.infrastructure.network.RankApiClient;
-import edu.hitsz.infrastructure.network.ServerSettings;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.lifecycle.ViewModelProvider;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import edu.hitsz.presentation.home.HomeActivity;
 import edu.hitsz.R;
+import edu.hitsz.domain.gameplay.GameDifficulty;
 import edu.hitsz.domain.record.Record;
 import edu.hitsz.domain.record.RecordDao;
+import edu.hitsz.infrastructure.network.RankApiClient;
+import edu.hitsz.infrastructure.network.ServerSettings;
 import edu.hitsz.infrastructure.persistence.RecordDaoImpl;
+import edu.hitsz.presentation.home.HomeActivity;
 
 /**
  * 排行榜主界面 Activity (遵循 MVVM 架构)
@@ -62,7 +60,6 @@ public class RecordActivity extends ComponentActivity {
 
     private ListView listViewRecords;
     private TextView textEmptyRecords;
-    private TextView textDifficultyTitle;
 
     private TextView tabModeEasy;
     private TextView tabModeNormal;
@@ -82,7 +79,6 @@ public class RecordActivity extends ComponentActivity {
 
         listViewRecords = findViewById(R.id.list_view_records);
         textEmptyRecords = findViewById(R.id.text_empty_records);
-        textDifficultyTitle = findViewById(R.id.text_record_difficulty_title);
 
         tabModeEasy = findViewById(R.id.tab_mode_easy);
         tabModeNormal = findViewById(R.id.tab_mode_normal);
@@ -145,6 +141,8 @@ public class RecordActivity extends ComponentActivity {
      * 订阅 ViewModel 的 LiveData 状态变化
      */
     private void observeViewModel() {
+        viewModel.addressError.observe(this, failed ->
+                findViewById(R.id.rank_host).setVisibility(cloud && failed ? View.VISIBLE : View.GONE));
         viewModel.emptyText.observe(this, textEmptyRecords::setText);
         viewModel.uploadStatus.observe(this, status -> {
             renderUploadStatus();
@@ -180,10 +178,9 @@ public class RecordActivity extends ComponentActivity {
      */
     private void switchMode(String mode) {
         this.currentMode = mode;
-        textDifficultyTitle.setText(cloud ? currentMode + "模式  ·  单机与联机前 20 名" : "模式：" + currentMode);
         adapter.setCloud(cloud);
         findViewById(R.id.delete_header).setVisibility(cloud ? View.GONE : View.VISIBLE);
-        findViewById(R.id.cloud_tools).setVisibility(cloud ? View.VISIBLE : View.GONE);
+        findViewById(R.id.rank_refresh).setVisibility(cloud ? View.VISIBLE : View.GONE);
         findViewById(R.id.tab_cloud).setBackgroundResource(cloud ? R.drawable.bg_difficulty_normal : R.drawable.bg_button_secondary);
         findViewById(R.id.tab_local).setBackgroundResource(cloud ? R.drawable.bg_button_secondary : R.drawable.bg_difficulty_normal);
         renderUploadStatus();
@@ -218,8 +215,6 @@ public class RecordActivity extends ComponentActivity {
 
     private void loadCloud() {
         String host = ServerSettings.host(this);
-        TextView address = findViewById(R.id.rank_host);
-        address.setText("修改地址  " + host + ":8080");
         if (Build.VERSION.SDK_INT >= 37 && checkSelfPermission(LOCAL_NETWORK) != PackageManager.PERMISSION_GRANTED) {
             viewModel.clearList("云排行榜需要本地网络权限");
             if (!requestingPermission) {
@@ -233,6 +228,7 @@ public class RecordActivity extends ComponentActivity {
             api = new RankApiClient(host);
         } catch (IllegalArgumentException e) {
             viewModel.clearList("服务器地址无效，请点击上方修改地址");
+            viewModel.addressError.setValue(true);
             return;
         }
         // 上传始终使用结算时的难度，查询使用当前选中的难度。

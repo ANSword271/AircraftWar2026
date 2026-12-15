@@ -1,8 +1,6 @@
 package edu.hitsz.presentation.home;
 
 import android.content.Intent;
-
-import edu.hitsz.presentation.record.RecordActivity;
 import android.os.Bundle;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -12,11 +10,12 @@ import android.widget.Switch;
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
+import edu.hitsz.R;
+import edu.hitsz.domain.gameplay.GameDifficulty;
+import edu.hitsz.infrastructure.audio.GameAudioManager;
 import edu.hitsz.presentation.game.GameActivity;
 import edu.hitsz.presentation.online.OnlineLobbyActivity;
-import edu.hitsz.R;
-import edu.hitsz.infrastructure.audio.GameAudioManager;
-import edu.hitsz.domain.gameplay.GameDifficulty;
+import edu.hitsz.presentation.record.RecordActivity;
 
 /**
  * 首页菜单控制器。

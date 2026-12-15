@@ -80,7 +80,8 @@ public final class RankApiClient {
         Call call = CLIENT.newCall(request);
         call.enqueue(new Callback() {
             @Override public void onFailure(Call call, IOException exception) {
-                if (!call.isCanceled()) result.complete(null, "请检查服务器地址和 8080 端口");
+                // 超时也会触发取消，过期查询由 ViewModel 按请求序号过滤。
+                result.complete(null, "请检查服务器地址和 8080 端口");
             }
 
             @Override public void onResponse(Call call, Response response) {

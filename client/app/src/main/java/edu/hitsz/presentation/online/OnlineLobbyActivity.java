@@ -4,8 +4,6 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-
-import edu.hitsz.infrastructure.network.ServerSettings;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -31,6 +29,7 @@ import edu.hitsz.R;
 import edu.hitsz.domain.gameplay.Game;
 import edu.hitsz.domain.gameplay.GameDifficulty;
 import edu.hitsz.domain.gameplay.GameFactory;
+import edu.hitsz.infrastructure.network.ServerSettings;
 
 /**
  * 联网大厅与联机战斗状态宿主。

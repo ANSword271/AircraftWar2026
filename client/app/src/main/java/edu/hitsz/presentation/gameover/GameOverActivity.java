@@ -3,26 +3,25 @@ package edu.hitsz.presentation.gameover;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.CheckBox;
-import android.widget.LinearLayout;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
-import edu.hitsz.presentation.game.GameActivity;
 import edu.hitsz.R;
 import edu.hitsz.domain.gameplay.GameDifficulty;
-import edu.hitsz.infrastructure.audio.GameAudioManager;
-import edu.hitsz.presentation.home.HomeActivity;
-import edu.hitsz.presentation.record.RecordActivity;
 import edu.hitsz.domain.record.Record;
 import edu.hitsz.domain.record.RecordDao;
+import edu.hitsz.infrastructure.audio.GameAudioManager;
 import edu.hitsz.infrastructure.persistence.RecordDaoImpl;
+import edu.hitsz.presentation.game.GameActivity;
+import edu.hitsz.presentation.home.HomeActivity;
+import edu.hitsz.presentation.record.RecordActivity;
 
 /**
  * 单人游戏结束后的结算页面。
@@ -85,10 +84,7 @@ public class GameOverActivity extends ComponentActivity {
         form.setOrientation(LinearLayout.VERTICAL);
         int padding = (int) (20 * getResources().getDisplayMetrics().density);
         form.setPadding(padding, 0, padding, 0);
-        CheckBox upload = new CheckBox(this);
-        upload.setText("同时上传至云排行榜");
         form.addView(input);
-        form.addView(upload);
         input.setSingleLine();
         input.setHint("请输入玩家姓名");
         input.setText("玩家1");
@@ -127,9 +123,7 @@ public class GameOverActivity extends ComponentActivity {
                     }
 
                     // 跳转至排行榜界面展示对应模式的榜单
-                    Intent intent = upload.isChecked()
-                            ? RecordActivity.uploadIntent(this, modeName, username, score)
-                            : new Intent(this, RecordActivity.class).putExtra(RecordActivity.EXTRA_GAME_MODE, modeName);
+                    Intent intent = new Intent(this, RecordActivity.class).putExtra(RecordActivity.EXTRA_GAME_MODE, modeName);
                     startActivity(intent);
                 })
                 .setNegativeButton("不保存", null)

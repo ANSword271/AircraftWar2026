@@ -9,7 +9,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 单机、联机共用同一张表。一个昵称在每个难度下只占一个名次。 */
+/** 联机云排行榜。一个昵称在每个难度下只占一个名次。 */
 public final class RankDao {
     public record Entry(String name, int score, long createdAt) {}
 

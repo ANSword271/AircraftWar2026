@@ -4,8 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-
-import edu.hitsz.presentation.record.RecordActivity;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
@@ -19,10 +17,11 @@ import edu.hitsz.domain.gameplay.GameDifficulty;
 import edu.hitsz.domain.online.OnlineBattleResult;
 import edu.hitsz.domain.online.PlayerResult;
 import edu.hitsz.presentation.home.HomeActivity;
+import edu.hitsz.presentation.record.RecordActivity;
 
 /**
  * 联网对战独立结算页。
- * 只展示服务端裁决结果，不向本地单人排行榜写入成绩。
+ * 正常完赛后可上传本人得分，不向本地单人排行榜写入成绩。
  */
 public class OnlineResultActivity extends ComponentActivity {
 

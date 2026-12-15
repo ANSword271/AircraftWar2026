@@ -87,7 +87,7 @@ public class RecordAdapter extends BaseAdapter {
             holder.textRankIndex.setTextColor(Color.parseColor("#FFC45C"));
             holder.textRecordName.setTextColor(Color.parseColor("#FFC45C"));
         } else {
-            holder.textRankIndex.setTextColor(Color.parseColor("#55E6FF"));
+            holder.textRankIndex.setTextColor(Color.parseColor("#F5FAFF"));
             holder.textRecordName.setTextColor(Color.parseColor("#F5FAFF"));
         }
 

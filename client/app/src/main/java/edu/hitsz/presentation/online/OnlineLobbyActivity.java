@@ -4,6 +4,8 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+
+import edu.hitsz.infrastructure.network.ServerSettings;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -37,9 +39,9 @@ import edu.hitsz.domain.gameplay.GameFactory;
 public class OnlineLobbyActivity extends ComponentActivity {
 
     // Preferences 字段名
-    private static final String PREFS_NAME = "online_battle_preferences";
+    private static final String PREFS_NAME = ServerSettings.PREFS;
     private static final String PREF_PLAYER_NAME = "player_name";
-    private static final String PREF_SERVER_HOST = "server_host";
+    private static final String PREF_SERVER_HOST = ServerSettings.HOST;
     private static final String PREF_SERVER_PORT = "server_port";
     private static final String PREF_DIFFICULTY = "difficulty";
     // InstanceState 字段名
@@ -182,7 +184,7 @@ public class OnlineLobbyActivity extends ComponentActivity {
     private void loadPreferences() {
         SharedPreferences preferences = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         playerNameInput.setText(preferences.getString(PREF_PLAYER_NAME, "玩家1"));
-        serverHostInput.setText(preferences.getString(PREF_SERVER_HOST, "10.0.2.2"));
+        serverHostInput.setText(ServerSettings.host(this));
         serverPortInput.setText(preferences.getString(PREF_SERVER_PORT, "8888"));
         GameDifficulty difficulty = GameDifficulty.fromName(
                 preferences.getString(PREF_DIFFICULTY, GameDifficulty.NORMAL.name())

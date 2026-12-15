@@ -3,6 +3,9 @@ package edu.hitsz.presentation.online;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+
+import edu.hitsz.presentation.record.RecordActivity;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
@@ -102,6 +105,11 @@ public class OnlineResultActivity extends ComponentActivity {
 
         setContentView(R.layout.activity_online_result);
         renderResult(playerName, opponentName, playerScore, opponentScore, outcome, reason);
+        // 仅上传本人正常完赛的成绩，不写入单机本地榜。
+        View upload = findViewById(R.id.button_upload_rank);
+        upload.setVisibility("BOTH_DEAD".equals(reason) ? View.VISIBLE : View.GONE);
+        upload.setOnClickListener(view -> startActivity(RecordActivity.uploadIntent(
+                this, difficultyLabel(difficulty), playerName, playerScore)));
         bindActions();
         hideSystemBars();
     }

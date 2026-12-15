@@ -1,6 +1,8 @@
 package edu.hitsz.presentation.home;
 
 import android.content.Intent;
+
+import edu.hitsz.presentation.record.RecordActivity;
 import android.os.Bundle;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -33,6 +35,9 @@ public class HomeActivity extends ComponentActivity {
         // 允许内容扩展到系统栏区域
         getWindow().setDecorFitsSystemWindows(false);
         setContentView(R.layout.activity_home);
+        findViewById(R.id.button_home_ranks).setOnClickListener(
+                view -> startActivity(new Intent(this, RecordActivity.class))
+        );
         audioManager = GameAudioManager.acquire(this);
         bindAudioSwitch();
 

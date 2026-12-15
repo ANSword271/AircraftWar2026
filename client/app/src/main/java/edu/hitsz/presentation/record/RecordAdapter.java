@@ -19,6 +19,12 @@ import edu.hitsz.domain.record.Record;
  */
 public class RecordAdapter extends BaseAdapter {
 
+    private boolean cloud;
+
+    public void setCloud(boolean cloud) {
+        this.cloud = cloud;
+    }
+
     private final Context context;
     private final List<Record> recordList;
     private final OnRecordDeleteListener deleteListener;
@@ -85,9 +91,10 @@ public class RecordAdapter extends BaseAdapter {
             holder.textRecordName.setTextColor(Color.parseColor("#F5FAFF"));
         }
 
+        holder.buttonDeleteRecord.setVisibility(cloud ? View.GONE : View.VISIBLE);
         // 绑定删除按钮点击事件
         holder.buttonDeleteRecord.setOnClickListener(v -> {
-            if (deleteListener != null) {
+            if (!cloud && deleteListener != null) {
                 deleteListener.onDelete(record, position);
             }
         });

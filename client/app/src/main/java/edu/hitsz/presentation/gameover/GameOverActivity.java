@@ -3,6 +3,8 @@ package edu.hitsz.presentation.gameover;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.CheckBox;
+import android.widget.LinearLayout;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
@@ -79,6 +81,15 @@ public class GameOverActivity extends ComponentActivity {
     private void promptSaveRecord(int score) {
         String modeName = getString(getDifficultyLabelRes(difficulty));
         android.widget.EditText input = new android.widget.EditText(this);
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        int padding = (int) (20 * getResources().getDisplayMetrics().density);
+        form.setPadding(padding, 0, padding, 0);
+        CheckBox upload = new CheckBox(this);
+        upload.setText("同时上传至云排行榜");
+        form.addView(input);
+        form.addView(upload);
+        input.setSingleLine();
         input.setHint("请输入玩家姓名");
         input.setText("玩家1");
         input.setSelection(input.getText().length());
@@ -86,7 +97,7 @@ public class GameOverActivity extends ComponentActivity {
         new android.app.AlertDialog.Builder(this)
                 .setTitle("记录得分 (" + modeName + "模式)")
                 .setMessage("当前得分：" + score + "，请输入姓名保存到排行榜：")
-                .setView(input)
+                .setView(form)
                 .setCancelable(false)
                 .setPositiveButton("保存并查看排行榜", (dialog, which) -> {
                     String username = input.getText().toString().trim();
@@ -116,8 +127,9 @@ public class GameOverActivity extends ComponentActivity {
                     }
 
                     // 跳转至排行榜界面展示对应模式的榜单
-                    Intent intent = new Intent(this, RecordActivity.class);
-                    intent.putExtra(RecordActivity.EXTRA_GAME_MODE, modeName);
+                    Intent intent = upload.isChecked()
+                            ? RecordActivity.uploadIntent(this, modeName, username, score)
+                            : new Intent(this, RecordActivity.class).putExtra(RecordActivity.EXTRA_GAME_MODE, modeName);
                     startActivity(intent);
                 })
                 .setNegativeButton("不保存", null)

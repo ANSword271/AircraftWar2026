@@ -182,6 +182,16 @@
                 android:textStyle="bold" />
 
             <Button
+                android:id="@+id/button_upload_rank"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_button_secondary"
+                android:text="上传本局成绩并查看云榜"
+                android:textColor="@color/accent_cyan"
+                android:textSize="15sp" />
+
+            <Button
                 android:id="@+id/button_online_result_home"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"

@@ -32,6 +32,7 @@ tasks.named<org.gradle.api.tasks.JavaExec>("run") {
 
 dependencies {
     implementation(libs.gson)
+    implementation("org.xerial:sqlite-jdbc:3.49.1.0")
     testImplementation(libs.junit)
 }
 

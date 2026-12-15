@@ -1,6 +1,10 @@
 package aircraftwar.server;
 
+import aircraftwar.server.rank.RankHttpServer;
+
 import java.io.IOException;
+import java.nio.file.Path;
+import java.sql.SQLException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -31,6 +35,14 @@ public final class ServerMain {
 
         try {
             server.start();
+            // 排行榜端口被占用时，仍允许联机对战独立运行。
+            try {
+                RankHttpServer ranks = new RankHttpServer(8080, Path.of("data", "leaderboard.db"));
+                ranks.start();
+                Runtime.getRuntime().addShutdownHook(new Thread(ranks::close, "rank-server-shutdown"));
+            } catch (IOException | SQLException exception) {
+                LOGGER.log(Level.SEVERE, "云排行榜启动失败，请检查 8080 端口及数据库", exception);
+            }
             server.awaitTermination();
         } catch (IOException exception) {
             LOGGER.log(Level.SEVERE, "服务端启动失败", exception);
